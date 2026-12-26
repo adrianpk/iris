@@ -46,7 +46,7 @@ func assertNextAction(t *testing.T, reply response, want string) {
 	t.Helper()
 
 	action := reply.NextAction
-	if action == nil || action.Action != want || action.Reason == "" {
+	if action == nil || action.Action != want || action.Reason == "" || action.Mode != actionMode(want) {
 		t.Fatalf("next action=%+v, want %s", action, want)
 	}
 
@@ -54,5 +54,20 @@ func assertNextAction(t *testing.T, reply response, want string) {
 		if !validID(arg) && !slices.Contains([]string{"iris", "await", "ack", "send", "--message", "--message-id", "--consumer", "manual", "<message>"}, arg) {
 			t.Fatalf("unexpected generated argument %q", arg)
 		}
+	}
+}
+
+// Conditions only the owner can resolve say so, instead of a generic stop.
+func TestNextActionOwnerModes(t *testing.T) {
+	for _, code := range []string{"project_not_found", "storage_unavailable", "schema_mismatch", "approval_required", "worker_uncertain"} {
+		reply := failure(code, "failure", false).withNextAction("await")
+		if action := reply.NextAction; action == nil || action.Mode != modeHuman || action.Action != "none" || action.Reason == "" {
+			t.Fatalf("%s: next action=%+v", code, action)
+		}
+	}
+
+	reply := failure("invalid_request", "failure", false).withNextAction("await")
+	if action := reply.NextAction; action == nil || action.Mode != modeNone {
+		t.Fatalf("generic error: next action=%+v", action)
 	}
 }

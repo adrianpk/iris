@@ -5,14 +5,43 @@ import (
 	"slices"
 )
 
+// Modes tell the agent who acts next, following Looper's resolution modes.
+const (
+	modeAuto  = "auto"
+	modeHuman = "human"
+	modeNone  = "none"
+)
+
+// Actions and modes are listed in the root help; tests keep both complete.
+var (
+	nextActions = []string{"wait_for_join", "await_reply", "reply", "ack", "close", "done", "reopen", "none"}
+	actionModes = []string{modeAuto, modeHuman, modeNone}
+)
+
 type nextAction struct {
 	Action string   `json:"action"`
+	Mode   string   `json:"mode"`
 	Argv   []string `json:"argv,omitempty"`
 	Reason string   `json:"reason"`
 }
 
 func actionCommand(action, reason string, argv ...string) nextAction {
-	return nextAction{Action: action, Reason: reason, Argv: argv}
+	return nextAction{Action: action, Mode: actionMode(action), Reason: reason, Argv: argv}
+}
+
+// An action other than done or none is a step the agent can take itself.
+func actionMode(action string) string {
+	if action == "done" || action == "none" {
+		return modeNone
+	}
+
+	return modeAuto
+}
+
+// ownerAction reports a condition only the owner can resolve. Its argv, when
+// present, is the command the owner would run, not one for the agent.
+func ownerAction(reason string, argv ...string) nextAction {
+	return nextAction{Action: "none", Mode: modeHuman, Reason: reason, Argv: argv}
 }
 
 func (reply response) withNextAction(operation string) response {
@@ -190,7 +219,30 @@ func errorAction(err *serviceError) nextAction {
 		return terminalAction("")
 	}
 
+	if err != nil {
+		if action, ok := ownerErrorAction(err.Code); ok {
+			return action
+		}
+	}
+
 	return actionCommand("none", "Resolve the reported error before continuing.")
+}
+
+func ownerErrorAction(code string) (nextAction, bool) {
+	switch code {
+	case "project_not_found":
+		return ownerAction("Ask the owner to register this project from its root.", "iris", "projects", "register"), true
+	case "storage_unavailable":
+		return ownerAction("Ask the owner to start the Iris service or check its runtime permissions."), true
+	case "schema_mismatch":
+		return ownerAction("Ask the owner to install the Iris executable that matches the database."), true
+	case "approval_required":
+		return ownerAction("Ask the owner to decide the pending approval in the worker's session."), true
+	case "worker_uncertain":
+		return ownerAction("Ask the owner to inspect the worker's external effects before recovery."), true
+	}
+
+	return nextAction{}, false
 }
 
 func replyAction(id, project, consumer, reason, target string, acknowledged bool) nextAction {

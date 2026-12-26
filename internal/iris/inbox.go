@@ -130,17 +130,17 @@ func (s *store) readInbox(ctx context.Context, tx *sql.Tx, projectID, consumer s
 
 func (item inboxItem) action(projectID, code string) nextAction {
 	if item.Invitation {
-		return nextAction{"wait_for_join", []string{"iris", "join", "--project", projectID, code}, "An invitation is ready to join."}
+		return actionCommand("wait_for_join", "An invitation is ready to join.", "iris", "join", "--project", projectID, code)
 	}
 
 	argv := []string{"iris", "receive", "--project", projectID, "--consumer", inboxConsumer, "--wait", "0"}
 	if item.TerminalState != "" {
 		argv = append(argv, "--retained", item.ConversationID)
 
-		return nextAction{"ack", argv, "Read the retained deliveries before acknowledging the terminal notice."}
+		return actionCommand("ack", "Read the retained deliveries before acknowledging the terminal notice.", argv...)
 	}
 
-	return nextAction{"reply", append(argv, item.ConversationID), "Read the addressed messages before handling them."}
+	return actionCommand("reply", "Read the addressed messages before handling them.", append(argv, item.ConversationID)...)
 }
 
 func (summary inboxSummary) brief() string {
