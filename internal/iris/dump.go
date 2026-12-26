@@ -47,8 +47,8 @@ type dumpClosed struct {
 }
 
 func (s *store) openDump(ctx context.Context, params historyParams) (dumpSnapshot, error) {
-	if params.ConversationID == "" && (len(params.Pair) != 2 || params.Ordinal <= 0) {
-		return dumpSnapshot{}, problem("invalid_request", "dump requires a conversation ID or pair and ordinal")
+	if !params.hasHistoryTarget() {
+		return dumpSnapshot{}, problem("invalid_request", "dump requires a conversation ID, peer alias, or pair and ordinal")
 	}
 
 	if params.Cursor != "" {

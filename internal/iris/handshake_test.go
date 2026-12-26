@@ -318,7 +318,7 @@ func exerciseClose(t *testing.T, active bool) {
 	s, _ := testStore(t)
 	now := fixedClock(s)
 	alpha, beta := registeredProject(t, s, "alpha"), registeredProject(t, s, "beta")
-	pending := mustCall(t, s, callFixture(t, s, alpha, beta.ID, "one"))
+	pending := seedLegacyInvitation(t, s, callFixture(t, s, alpha, beta.ID, "one"))
 
 	params := joinParams{projectSelection: projectSelection{Project: beta.ID}, Code: pending.InvitationCode}
 	if _, err := s.closeConversation(t.Context(), closeReference(beta, pending.ID)); !hasCode(err, "not_participant") {

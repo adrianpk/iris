@@ -9,6 +9,7 @@ import (
 
 type historyParams struct {
 	projectSelection
+	conversationAlias
 	AllProjects    bool       `json:"all_projects"`
 	ConversationID string     `json:"conversation_id,omitempty"`
 	State          string     `json:"state,omitempty"`
@@ -19,6 +20,10 @@ type historyParams struct {
 	Text           string     `json:"text,omitempty"`
 	Since          *time.Time `json:"since,omitempty"`
 	Until          *time.Time `json:"until,omitempty"`
+}
+
+func (params historyParams) hasHistoryTarget() bool {
+	return params.ConversationID != "" || params.With != "" || (len(params.Pair) == 2 && params.Ordinal > 0)
 }
 
 type historyConversation struct {
@@ -102,6 +107,13 @@ func (s *store) resolveHistory(ctx context.Context, tx *sql.Tx, plan historyPlan
 		return plan, err
 	}
 
+	if plan.params.With != "" {
+		id, err := s.selectConversationAlias(ctx, tx, selected.ID, plan.params.conversationAlias)
+		plan.params.ConversationID = id
+
+		return plan, err
+	}
+
 	return resolveHistoryPair(ctx, tx, plan)
 }
 
@@ -143,6 +155,10 @@ func validateHistorySelection(params historyParams) error {
 		return err
 	}
 
+	if err := validateHistoryAlias(params); err != nil {
+		return err
+	}
+
 	if params.ConversationID != "" && !validID(params.ConversationID) {
 		return problem("invalid_request", "invalid conversation ID")
 	}
@@ -154,4 +170,16 @@ func validateHistorySelection(params historyParams) error {
 	}
 
 	return nil
+}
+
+func validateHistoryAlias(params historyParams) error {
+	if params.With == "" && params.Topic == "" {
+		return nil
+	}
+
+	if params.AllProjects || len(params.Pair) != 0 || params.Ordinal != 0 {
+		return problem("invalid_request", "peer alias requires one project scope and cannot be combined with a pair")
+	}
+
+	return params.validate(params.ConversationID)
 }

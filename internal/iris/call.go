@@ -3,7 +3,6 @@ package iris
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"path/filepath"
 	"unicode/utf8"
@@ -15,12 +14,14 @@ type callParams struct {
 	Topic      string `json:"topic"`
 	Body       string `json:"body"`
 	RequestKey string `json:"request_key"`
+	Mode       string `json:"mode,omitempty"`
 }
 
 type callPlan struct {
-	params    callParams
-	selection selectionPlan
-	digest    string
+	params       callParams
+	selection    selectionPlan
+	digest       string
+	legacyDigest string
 }
 
 type callCreation struct {
@@ -52,12 +53,34 @@ func (s *store) prepareCall(ctx context.Context, params callParams) (callPlan, e
 		return callPlan{}, err
 	}
 
-	payload, err := json.Marshal([]string{params.To, params.Topic, params.Body})
-	if err != nil {
-		return callPlan{}, err
+	return callWithMode(params, selection)
+}
+
+func callWithMode(params callParams, selection selectionPlan) (callPlan, error) {
+	var plan callPlan
+
+	fields := []string{params.To, params.Topic, params.Body}
+	if params.Mode == "" || params.Mode == "discussion" {
+		digest, err := jsonDigest(fields)
+		if err != nil {
+			return plan, err
+		}
+
+		plan.legacyDigest = digest
 	}
 
-	return callPlan{params: params, selection: selection, digest: textDigest(string(payload))}, nil
+	if params.Mode == "" {
+		params.Mode = "request"
+	}
+
+	if params.Mode != "request" && params.Mode != "discussion" {
+		return plan, problem("invalid_request", "mode must be request or discussion")
+	}
+
+	digest, err := jsonDigest(append(fields, params.Mode))
+	plan.params, plan.selection, plan.digest = params, selection, digest
+
+	return plan, err
 }
 
 func validText(value string, maximum int) bool {
@@ -132,10 +155,6 @@ func (s *store) callConversationTx(ctx context.Context, tx *sql.Tx, plan callPla
 		return "", err
 	}
 
-	if err := s.createInvitation(ctx, tx, creation); err != nil {
-		return "", err
-	}
-
 	if err := createInitialMessage(ctx, tx, creation); err != nil {
 		return "", err
 	}
@@ -160,7 +179,7 @@ func findCallRequest(ctx context.Context, tx *sql.Tx, initiator string, plan cal
 		return "", false, err
 	}
 
-	if digest != plan.digest {
+	if digest != plan.digest && digest != plan.legacyDigest {
 		return "", true, problem("idempotency_conflict", "call key was used with different content")
 	}
 

@@ -36,6 +36,10 @@ func historyFlags(command string) (*flag.FlagSet, *historyCLIOptions) {
 	flags.IntVar(&options.params.Limit, "limit", 50, "page size, 1-100")
 	flags.StringVar(&options.params.Cursor, "cursor", "", "continue the same selection")
 
+	if command == "show" {
+		options.params.flags(flags, "with")
+	}
+
 	historySearchFlags(flags, options)
 
 	return flags, options
@@ -199,11 +203,11 @@ func (options *historyCLIOptions) showOperand(flags *flag.FlagSet) error {
 		return nil
 	}
 
-	if flags.NArg() == 0 && options.params.Ordinal > 0 && options.pair != "" {
+	if flags.NArg() == 0 && (options.params.With != "" || (options.params.Ordinal > 0 && options.pair != "")) {
 		return nil
 	}
 
-	return &usageError{message: "show requires one conversation ID or an explicit pair and ordinal"}
+	return &usageError{message: "show requires a conversation ID, peer alias, or an explicit pair and ordinal"}
 }
 
 func (app *App) printHistoryMatches(item historyConversation) error {
@@ -227,5 +231,5 @@ func (app *App) printHistoryMatches(item historyConversation) error {
 }
 
 func historyHelp(command string) string {
-	return "Usage: iris " + command + " [--project <selector>|--all-projects] [--state <state>|--active|--all] [--limit <1-100>] [--cursor <cursor>] [--json] [conversation-id]\nFilters: --conversation <id>, --pair <first,second>, --ordinal <number>, --text <literal>, --since <RFC3339>, --until <RFC3339>.\nShow requires one ID or an explicit pair and ordinal.\n"
+	return "Usage: iris " + command + " [--project <selector>|--all-projects] [--state <state>|--active|--all] [--limit <1-100>] [--cursor <cursor>] [--json] [conversation-id]\nFilters: --conversation <id>, --pair <first,second>, --ordinal <number>, --text <literal>, --since <RFC3339>, --until <RFC3339>.\nShow accepts one ID, --with <alias> [--topic <text>], or an explicit pair and ordinal.\n"
 }

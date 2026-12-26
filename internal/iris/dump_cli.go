@@ -19,6 +19,7 @@ func (app *App) runDump(ctx context.Context, args []string) error {
 	flags.SetOutput(io.Discard)
 
 	options := dumpCLIOptions{}
+	options.params.flags(flags, "with")
 	flags.StringVar(&options.project, "project", "", "select registered project")
 	flags.BoolVar(&options.params.AllProjects, "all-projects", false, "inspect all projects explicitly")
 	flags.StringVar(&options.pair, "pair", "", "two project selectors separated by a comma")
@@ -27,7 +28,7 @@ func (app *App) runDump(ctx context.Context, args []string) error {
 	flags.BoolVar(&options.json, "json", false, "emit a JSON result envelope")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json]\n")
+		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json]\n       iris dump --with <alias> [--topic <text>] [--format text|json]\n")
 	}
 
 	if err := options.showOperand(flags); err != nil {

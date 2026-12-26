@@ -64,20 +64,37 @@ func (s *store) createConversation(ctx context.Context, tx *sql.Tx, value *callC
 		return err
 	}
 
-	_, err = tx.ExecContext(ctx, `INSERT INTO conversations
-        (id,project_low,project_high,pair_ordinal,topic,state,created_at,last_activity_at,next_sequence,message_count,body_bytes)
-        VALUES (?,?,?,?,?,'pending',?,?,2,1,?)`, value.id, low, high, value.ordinal, value.plan.params.Topic, value.now, value.now, len(value.plan.params.Body))
+	return s.insertCallConversation(ctx, tx, *value, low, high)
+}
+
+func (s *store) insertCallConversation(ctx context.Context, tx *sql.Tx, value callCreation, low, high string) error {
+	state := "pending"
+
+	var recipientJoined any
+
+	if value.recipient.Path != nil {
+		state = "active"
+		recipientJoined = value.now
+	}
+
+	_, err := tx.ExecContext(ctx, `INSERT INTO conversations
+        (id,project_low,project_high,pair_ordinal,topic,state,created_at,last_activity_at,next_sequence,message_count,body_bytes,mode)
+        VALUES (?,?,?,?,?,?,?,?,2,1,?,?)`, value.id, low, high, value.ordinal, value.plan.params.Topic, state, value.now, value.now, len(value.plan.params.Body), value.plan.params.Mode)
 	if err != nil {
 		return err
 	}
 
-	if _, err := tx.ExecContext(ctx, "INSERT INTO participants VALUES (?,?,?,?)", value.id, value.initiator.ID, value.initiator.Alias, value.now); err != nil {
+	_, err = tx.ExecContext(ctx, "INSERT INTO participants VALUES (?,?,?,?), (?,?,?,?)", value.id, value.initiator.ID, value.initiator.Alias, value.now,
+		value.id, value.recipient.ID, value.recipient.Alias, recipientJoined)
+	if err != nil {
 		return err
 	}
 
-	_, err = tx.ExecContext(ctx, "INSERT INTO participants VALUES (?,?,?,NULL)", value.id, value.recipient.ID, value.recipient.Alias)
+	if state == "pending" {
+		return s.createInvitation(ctx, tx, value)
+	}
 
-	return err
+	return nil
 }
 
 func (s *store) createInvitation(ctx context.Context, tx *sql.Tx, value callCreation) error {

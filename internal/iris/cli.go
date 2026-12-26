@@ -151,9 +151,7 @@ func (app *App) runStats(ctx context.Context, args []string) error {
 
 func (app *App) reportError(err error, args []string) error {
 	if !jsonErrors(args) {
-		_, writeErr := fmt.Fprintln(app.stderr, err)
-
-		return writeErr
+		return app.printCommandError(err)
 	}
 
 	var service *serviceError
@@ -161,9 +159,30 @@ func (app *App) reportError(err error, args []string) error {
 		service = &serviceError{Code: "invalid_request", Message: err.Error()}
 	}
 
-	reply := failure(service.Code, service.Message, service.Retryable).withNextAction(args[0])
+	reply := failure(service.Code, service.Message, service.Retryable)
+	reply.Error = service
+	reply = reply.withNextAction(args[0])
 
 	return writeFrame(app.stderr, reply, maxResponseBytes)
+}
+
+func (app *App) printCommandError(err error) error {
+	if _, writeErr := fmt.Fprintln(app.stderr, err); writeErr != nil {
+		return writeErr
+	}
+
+	var service *serviceError
+	if !errors.As(err, &service) {
+		return nil
+	}
+
+	for _, candidate := range service.Candidates {
+		if _, writeErr := fmt.Fprintf(app.stderr, "  %s #%d %q\n", candidate.ID, candidate.Ordinal, candidate.Topic); writeErr != nil {
+			return writeErr
+		}
+	}
+
+	return nil
 }
 
 func jsonErrors(args []string) bool {

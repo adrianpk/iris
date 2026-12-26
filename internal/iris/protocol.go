@@ -32,10 +32,12 @@ type response struct {
 }
 
 type serviceError struct {
-	Code      string `json:"code"`
-	Message   string `json:"message"`
-	Retryable bool   `json:"retryable"`
-	cause     error
+	Code           string               `json:"code"`
+	Message        string               `json:"message"`
+	Retryable      bool                 `json:"retryable"`
+	Candidates     []conversationChoice `json:"candidates,omitempty"`
+	TerminalReason string               `json:"terminal_reason,omitempty"`
+	cause          error
 }
 
 func (err *serviceError) Error() string {

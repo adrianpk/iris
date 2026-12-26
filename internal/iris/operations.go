@@ -28,7 +28,10 @@ func operationResponse(ctx context.Context, value any, err error) response {
 
 	var service *serviceError
 	if errors.As(err, &service) {
-		return failure(service.Code, service.Message, service.Retryable)
+		reply := failure(service.Code, service.Message, service.Retryable)
+		reply.Error = service
+
+		return reply
 	}
 
 	var database *sqlite.Error
@@ -132,7 +135,8 @@ func (s *store) handleSend(ctx context.Context, req request) response {
 }
 
 func (s *store) handleDelivery(ctx context.Context, req request) response {
-	if req.Operation == "await" {
+	switch req.Operation {
+	case "await":
 		return typedOperation(ctx, req, s.await)
 	}
 

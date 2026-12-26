@@ -97,7 +97,7 @@ func assertPruneAllocations(t *testing.T, f deliveryFixture) {
 func TestPruneFrozenSelection(t *testing.T) {
 	f, clock := retainedFixture(t)
 	second := newRetainedConversation(t, f, "later terminal")
-	pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "still pending"))
+	pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "still pending"))
 
 	preview := mustPreviewPrune(t, f.store, projectPruneParams(f))
 	if len(preview.Candidates) != 1 {
@@ -113,7 +113,7 @@ func TestPruneFrozenSelection(t *testing.T) {
 	assertRetainedConversation(t, f.store, second.ID)
 	assertRetainedConversation(t, f.store, pending.ID)
 
-	fresh := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "after pruning"))
+	fresh := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "after pruning"))
 	if fresh.Ordinal != 4 || fresh.ID == f.conversation.ID || fresh.InvitationCode == f.conversation.InvitationCode {
 		t.Fatalf("reused allocation=%+v", fresh)
 	}
@@ -122,7 +122,7 @@ func TestPruneFrozenSelection(t *testing.T) {
 func newRetainedConversation(t *testing.T, f deliveryFixture, key string) conversation {
 	t.Helper()
 
-	value := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, key))
+	value := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, key))
 	mustJoin(t, f.store, joinParams{projectSelection: projectSelection{Project: f.beta.ID}, Code: value.InvitationCode})
 
 	closed, err := f.store.closeConversation(t.Context(), closeReference(f.alpha, value.ID))

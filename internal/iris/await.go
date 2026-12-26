@@ -22,6 +22,7 @@ type awaitResult struct {
 	ProjectID      string    `json:"project_id"`
 	ConsumerID     string    `json:"consumer_id"`
 	State          string    `json:"state"`
+	TerminalReason string    `json:"terminal_reason,omitempty"`
 	Outcome        string    `json:"outcome"`
 	Messages       []message `json:"messages"`
 	SystemEvents   []message `json:"system_events"`
@@ -32,6 +33,13 @@ func (s *store) await(ctx context.Context, params awaitParams) (awaitResult, err
 	if params.ConsumerID == "" {
 		params.ConsumerID = inboxConsumer
 	}
+
+	ref, err := s.resolveConversation(ctx, params.conversationParams)
+	if err != nil {
+		return awaitResult{}, err
+	}
+
+	params.conversationParams = ref
 
 	if err := params.validate(); err != nil {
 		return awaitResult{}, err
@@ -128,7 +136,7 @@ func (s *store) readAwait(ctx context.Context, tx *sql.Tx, plan selectionPlan, r
 		return err
 	}
 
-	result.ProjectID, result.State = selected.ID, state.state
+	result.ProjectID, result.State, result.TerminalReason = selected.ID, state.state, state.reason
 	if terminalDelivery(state.state) {
 		result.Outcome = "terminal"
 	}

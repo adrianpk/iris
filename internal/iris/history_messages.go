@@ -17,8 +17,8 @@ type historyShow struct {
 }
 
 func (s *store) showConversation(ctx context.Context, params historyParams) (historyShow, error) {
-	if params.ConversationID == "" && (len(params.Pair) != 2 || params.Ordinal <= 0) {
-		return historyShow{}, problem("invalid_request", "show requires a conversation ID")
+	if !params.hasHistoryTarget() {
+		return historyShow{}, problem("invalid_request", "show requires a conversation ID, peer alias, or pair and ordinal")
 	}
 
 	plan, err := s.planHistory(ctx, params)

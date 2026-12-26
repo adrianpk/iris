@@ -32,12 +32,10 @@ func (flow *liveExchange) verifyFreshConversation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	flow.conversation = processJSON[conversation](t, flow.fixture, flow.fixture.projects[0], "call", "--to", "beta", "--topic", "Fresh conversation", "--message", "Read answer.txt in your own project directory. Reply with its exact complete contents and no prefix. This new conversation needs only its own request and file; a completed answer needs acknowledgment only.", "--json")
+	flow.conversation = processJSON[conversation](t, flow.fixture, flow.fixture.projects[0], "call", "--to", "beta", "--mode", "discussion", "--topic", "Fresh conversation", "--message", "Read answer.txt in your own project directory. Reply with its exact complete contents and no prefix. This new conversation needs only its own request and file; a completed answer needs acknowledgment only.", "--json")
 	if flow.conversation.ID == oldID || flow.conversation.Ordinal != 2 {
 		t.Fatal("fresh conversation reused an identity or ordinal")
 	}
-
-	processJSON[conversation](t, flow.fixture, flow.fixture.projects[1], "join", "--json", flow.conversation.InvitationCode)
 
 	flow.workers[0] = flow.startWorker(t, 0)
 	flow.assertInitialIdle(t)
@@ -76,7 +74,7 @@ func (flow *liveExchange) assertFreshTranscripts(t *testing.T, oldID, oldProof s
 	t.Helper()
 
 	current := processJSON[transcript](t, flow.fixture, flow.fixture.projects[0], "dump", "--json", flow.conversation.ID)
-	if len(current.Messages) != 3 {
+	if len(current.Messages) != 2 {
 		t.Fatal("fresh history contains unexpected messages")
 	}
 

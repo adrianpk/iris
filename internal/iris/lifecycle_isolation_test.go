@@ -23,7 +23,7 @@ func assertFreshLifecycleConversation(t *testing.T, route string) {
 
 	params := callFixture(t, f.store, f.alpha, f.beta.ID, "fresh-"+route)
 	params.Body = "A fresh request for " + route
-	fresh := mustCall(t, f.store, params)
+	fresh := seedLegacyInvitation(t, f.store, params)
 
 	fresh = mustJoin(t, f.store, joinParams{projectSelection: projectSelection{Project: f.beta.ID}, Code: fresh.InvitationCode})
 	if fresh.ID == f.conversation.ID || fresh.Ordinal != 2 || fresh.InitialMessage.Body != params.Body {

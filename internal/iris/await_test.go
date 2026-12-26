@@ -11,13 +11,10 @@ func TestAwaitPendingExpiration(t *testing.T) {
 	started := f.store.now()
 	f.store.now = func() time.Time { return started }
 
-	pending, err := f.store.call(t.Context(), callParams{
+	pending := seedLegacyInvitation(t, f.store, callParams{
 		projectSelection: projectSelection{Project: f.alpha.ID},
 		To:               f.beta.Alias, Topic: "Pending", Body: "Question", RequestKey: "pending-expiration",
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	params := awaitParams{conversationParams: conversationParams{
 		projectSelection: projectSelection{Project: f.alpha.ID}, ConversationID: pending.ID,

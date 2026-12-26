@@ -24,7 +24,7 @@ func TestLifecycleSignificantActivity(t *testing.T) {
 			activity := clock.now()
 			clock.advance(4 * time.Second)
 			mustSend(t, f.store, params)
-			mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "initial"))
+			mustCall(t, f.store, callFixture(t, f.store, f.alpha, "beta", "initial"))
 			mustJoin(t, f.store, joinParams{projectSelection: projectSelection{Project: f.beta.ID}, Code: f.conversation.InvitationCode})
 
 			if count, err := f.store.expireBatch(t.Context()); err != nil || count != 0 {
@@ -43,7 +43,7 @@ func TestLifecycleExpirationRaces(t *testing.T) {
 	f := newDeliveryFixture(t)
 	clock := useLifecycleClock(f)
 	f.store.policy.InvitationSeconds, f.store.policy.InactivitySeconds = 1, 1
-	pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "racing expiry"))
+	pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "racing expiry"))
 
 	clock.advance(time.Second)
 

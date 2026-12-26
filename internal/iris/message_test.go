@@ -20,8 +20,9 @@ func newDeliveryFixture(t *testing.T) deliveryFixture {
 	t.Helper()
 
 	s, cfg := testStore(t)
-	alpha, beta := registeredProject(t, s, "alpha"), registeredProject(t, s, "beta")
-	pending := mustCall(t, s, callFixture(t, s, alpha, beta.ID, "initial"))
+	alpha := registeredProject(t, s, "alpha")
+	pending := mustCall(t, s, callFixture(t, s, alpha, "beta", "initial"))
+	beta := registeredProject(t, s, "beta")
 	active := mustJoin(t, s, joinParams{projectSelection: projectSelection{Project: beta.ID}, Code: pending.InvitationCode})
 
 	return deliveryFixture{store: s, config: cfg, alpha: alpha, beta: beta, conversation: active}
@@ -127,7 +128,7 @@ func TestSendIdempotency(t *testing.T) {
 func TestSendRejections(t *testing.T) {
 	fixture := newDeliveryFixture(t)
 	outsider := registeredProject(t, fixture.store, "outsider")
-	other := mustCall(t, fixture.store, callFixture(t, fixture.store, fixture.alpha, fixture.beta.ID, "other"))
+	other := seedLegacyInvitation(t, fixture.store, callFixture(t, fixture.store, fixture.alpha, fixture.beta.ID, "other"))
 
 	cases := []struct {
 		name   string

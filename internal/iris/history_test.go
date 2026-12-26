@@ -53,7 +53,7 @@ func TestHistoryScope(t *testing.T) {
 func TestHistoryPages(t *testing.T) {
 	f := newDeliveryFixture(t)
 	for i := range 4 {
-		mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, fmt.Sprintf("history-%d", i)))
+		seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, fmt.Sprintf("history-%d", i)))
 	}
 
 	params := historyReference(f.alpha)

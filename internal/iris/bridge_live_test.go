@@ -63,9 +63,8 @@ func prepareLiveExchange(t *testing.T) *liveExchange {
 
 	flow.service = fixture.start(t)
 	processJSON[project](t, fixture, fixture.projects[0], "projects", "register", "--json")
-	processJSON[project](t, fixture, fixture.projects[1], "projects", "register", "--json")
 
-	flow.conversation = processJSON[conversation](t, fixture, fixture.projects[0], "call", "--to", "beta", "--topic", "Accepted format", "--message", "Read answer.txt in your own project directory. What exact format and proof does it contain? Reply with the exact complete file contents, with no prefix. This is one question; the completed answer needs acknowledgment only.", "--json")
+	flow.conversation = processJSON[conversation](t, fixture, fixture.projects[0], "call", "--to", "beta", "--mode", "discussion", "--topic", "Accepted format", "--message", "Read answer.txt in your own project directory. What exact format and proof does it contain? Reply with the exact complete file contents, with no prefix. This is one question; the completed answer needs acknowledgment only.", "--json")
 	processJSON[conversation](t, fixture, fixture.projects[1], "join", "--json", flow.conversation.InvitationCode)
 
 	return flow
@@ -248,9 +247,13 @@ func (flow *liveExchange) verifyAcknowledgment(t *testing.T, index int, binding 
 
 	page := processJSON[receivePage](t, flow.fixture, flow.fixture.projects[index], "receive", "--consumer", binding.ConsumerID, "--wait", "0", "--json", flow.conversation.ID)
 
-	want := int64(2)
+	want := int64(1)
+	if flow.conversation.InvitationCode != "" {
+		want++
+	}
+
 	if index == 0 {
-		want = 3
+		want++
 	}
 
 	if page.AckedSequence != want || len(page.Messages) != 0 {

@@ -7,12 +7,14 @@ import (
 
 type conversationParams struct {
 	projectSelection
+	conversationAlias
 	ConversationID string `json:"conversation_id"`
 }
 
 func (s *store) closeConversation(ctx context.Context, params conversationParams) (conversation, error) {
-	if !validID(params.ConversationID) {
-		return conversation{}, problem("invalid_request", "close requires a conversation ID")
+	params, err := s.resolveConversation(ctx, params)
+	if err != nil {
+		return conversation{}, err
 	}
 
 	plan, err := s.planSelection(ctx, params.projectSelection, false)

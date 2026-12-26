@@ -12,6 +12,7 @@ type callOptions struct {
 	project *string
 	to      *string
 	topic   *string
+	mode    *string
 	key     *string
 	body    *string
 	file    *string
@@ -23,6 +24,7 @@ func addCallFlags(flags *flag.FlagSet) callOptions {
 		project: flags.String("project", "", "explicit project selector"),
 		to:      flags.String("to", "", "recipient alias, ID or directory"),
 		topic:   flags.String("topic", "", "conversation topic"),
+		mode:    flags.String("mode", "", "request (default) or discussion"),
 		key:     flags.String("idempotency-key", "", "stable request key for retries"),
 		body:    flags.String("message", "", "initial message text"),
 		file:    flags.String("file", "", "read message file"),
@@ -36,7 +38,7 @@ func (app *App) runCall(ctx context.Context, args []string) error {
 
 	options := addCallFlags(flags)
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris call --to <project> --topic <topic> [--message <text>|--file <path>] [--project <selector>] [--idempotency-key <key>] [--json]\nWithout --message or --file, read initial content from stdin.\n")
+		return app.flagError(err, "Usage: iris call --to <project> --topic <topic> [--mode request|discussion] [--message <text>|--file <path>] [--project <selector>] [--idempotency-key <key>] [--json]\nWithout --message or --file, read initial content from stdin.\n")
 	}
 
 	if flags.NArg() != 0 || *options.to == "" || *options.topic == "" {
@@ -83,7 +85,7 @@ func (app *App) callArguments(flags *flag.FlagSet, options callOptions) (callPar
 		}
 	}
 
-	return callParams{projectSelection: selection, To: *options.to, Topic: *options.topic, Body: body, RequestKey: key}, nil
+	return callParams{projectSelection: selection, To: *options.to, Topic: *options.topic, Body: body, RequestKey: key, Mode: *options.mode}, nil
 }
 
 func (app *App) messageContent(flags *flag.FlagSet, body, path string) (string, error) {
@@ -149,7 +151,12 @@ func (app *App) printConversation(reply response, jsonOutput bool) error {
 		return unavailable(err)
 	}
 
-	_, err := fmt.Fprintf(app.stdout, "%s\nID: %s\nState: %s\nInvitation: %s\nTopic: %s\nInitial message from %s:\n%s\n", value.Label, value.ID, value.State, value.InvitationCode, value.Topic, value.InitialMessage.SenderAlias, value.InitialMessage.Body)
+	invitation := ""
+	if value.InvitationCode != "" {
+		invitation = "Invitation: " + value.InvitationCode + "\n"
+	}
+
+	_, err := fmt.Fprintf(app.stdout, "%s\nID: %s\nState: %s\nMode: %s\n%sTopic: %s\nInitial message from %s:\n%s\n", value.Label, value.ID, value.State, value.Mode, invitation, value.Topic, value.InitialMessage.SenderAlias, value.InitialMessage.Body)
 
 	return err
 }

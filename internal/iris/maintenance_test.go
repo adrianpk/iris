@@ -80,7 +80,7 @@ func TestMaintenanceExpiration(t *testing.T) {
 	clock := useLifecycleClock(f)
 	f.store.policy.InactivitySeconds = 1
 	f.store.policy.InvitationSeconds = 1
-	pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "pending expiration"))
+	pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "pending expiration"))
 	params := receiveReference(f.beta, f.conversation.ID, "waiting")
 
 	page := mustReceive(t, f.store, params)
@@ -146,7 +146,7 @@ func TestMaintenanceReconciliation(t *testing.T) {
 
 	f.store.policy.InvitationSeconds = 1
 	for index := range maintenanceBatchSize + 1 {
-		mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, fmt.Sprintf("overdue-%d", index)))
+		seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, fmt.Sprintf("overdue-%d", index)))
 		clock.advance(time.Second)
 	}
 

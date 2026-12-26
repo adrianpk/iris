@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const awaitHelp = "Usage: iris await [--project <selector>] [--timeout <duration>] [--consumer <id>] [--json] [--stream] <conversation-id>\n"
+const awaitHelp = "Usage: iris await [--project <selector>] [--timeout <duration>] [--consumer <id>] [--json] [--stream] <id>|--with <alias> [--topic <text>]\n"
 
 type awaitOptions struct {
 	params     awaitParams
@@ -58,6 +58,7 @@ func (app *App) awaitOptions(args []string) (awaitOptions, error) {
 	flags.BoolVar(&options.stream, "stream", false, "write one JSON line per event")
 
 	project := flags.String("project", "", "explicit project selector")
+	options.params.flags(flags, "with")
 
 	// Support the ID before flags as well as the usual flags-first CLI form.
 	args = awaitFlagsFirst(args)
@@ -69,8 +70,8 @@ func (app *App) awaitOptions(args []string) (awaitOptions, error) {
 		return options, &usageError{message: err.Error()}
 	}
 
-	if flags.NArg() != 1 || options.timeout < time.Second || options.timeout > 24*time.Hour {
-		return options, &usageError{message: "await requires one conversation ID and a timeout from 1s through 24h"}
+	if options.params.conversationAlias.validate(flags.Arg(0)) != nil || flags.NArg() > 1 || options.timeout < time.Second || options.timeout > 24*time.Hour {
+		return options, &usageError{message: "await requires a conversation ID or peer selector and a timeout from 1s through 24h"}
 	}
 
 	options.params.ConversationID = flags.Arg(0)
@@ -121,7 +122,7 @@ func (app *App) waitForEvent(ctx context.Context, options awaitOptions) (int, er
 		}
 
 		wait.options.params.WaitMillis = int(maxAwaitPoll.Milliseconds())
-		wait.options.params.projectSelection = projectSelection{Project: page.ProjectID}
+		wait.options.params.conversationParams = conversationParams{projectSelection: projectSelection{Project: page.ProjectID}, ConversationID: page.ConversationID}
 	}
 
 	if err := ctx.Err(); err != nil {

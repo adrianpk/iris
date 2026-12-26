@@ -9,7 +9,7 @@ import (
 func TestHistoryStatistics(t *testing.T) {
 	f, clock := retainedFixture(t)
 	other := registeredProject(t, f.store, "gamma")
-	mustCall(t, f.store, callFixture(t, f.store, f.beta, other.ID, "other-project"))
+	seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.beta, other.ID, "other-project"))
 
 	cases := []struct {
 		name                                                 string

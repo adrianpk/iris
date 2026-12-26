@@ -14,16 +14,20 @@ func (app *App) runHandshake(ctx context.Context, operation string, args []strin
 	selector := flags.String("project", "", "explicit project selector")
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 
-	operand := "conversation-id"
+	var alias conversationAlias
+
+	operand := "conversation-id or --with <alias> [--topic <text>]"
 	if operation == "join" {
 		operand = "invitation-code"
+	} else {
+		alias.flags(flags, "with")
 	}
 
 	if err := flags.Parse(args); err != nil {
 		return app.flagError(err, fmt.Sprintf("Usage: iris %s [--project <selector>] [--json] <%s>\n", operation, operand))
 	}
 
-	if flags.NArg() != 1 {
+	if !validHandshakeOperand(operation, flags, alias) {
 		return &usageError{message: operation + " requires exactly one " + operand}
 	}
 
@@ -32,7 +36,7 @@ func (app *App) runHandshake(ctx context.Context, operation string, args []strin
 		return err
 	}
 
-	var params any = conversationParams{projectSelection: selection, ConversationID: flags.Arg(0)}
+	var params any = conversationParams{projectSelection: selection, conversationAlias: alias, ConversationID: flags.Arg(0)}
 	if operation == "join" {
 		params = joinParams{projectSelection: selection, Code: flags.Arg(0)}
 	}
@@ -43,4 +47,12 @@ func (app *App) runHandshake(ctx context.Context, operation string, args []strin
 	}
 
 	return app.printConversation(reply, *jsonOutput)
+}
+
+func validHandshakeOperand(operation string, flags *flag.FlagSet, alias conversationAlias) bool {
+	if operation == "join" {
+		return flags.NArg() == 1
+	}
+
+	return flags.NArg() <= 1 && alias.validate(flags.Arg(0)) == nil
 }

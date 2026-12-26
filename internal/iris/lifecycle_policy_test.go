@@ -45,7 +45,7 @@ func TestLifecyclePolicyBoundaries(t *testing.T) {
 	now := fixedClock(f.store)
 	f.store.policy = lifecyclePolicy{InvitationSeconds: 3, InactivitySeconds: 5, RetentionSeconds: 7}
 
-	pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "short invitation"))
+	pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "short invitation"))
 	if pending.InvitationExpiresAt.Sub(pending.CreatedAt) != 3*time.Second {
 		t.Fatal("invitation policy was ignored")
 	}
@@ -90,7 +90,7 @@ func TestInvitationPolicySnapshot(t *testing.T) {
 	f := newDeliveryFixture(t)
 	now := fixedClock(f.store)
 	f.store.policy.InvitationSeconds = 1
-	pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "expires"))
+	pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, "expires"))
 	f.store.policy.InvitationSeconds = 100
 	*now = now.Add(time.Second)
 

@@ -157,9 +157,9 @@ func seedOverdueLifecycle(t *testing.T, fixture processFixture) lifecycleSeed {
 			t.Fatal(err)
 		}
 
-		seed.active = mustCall(t, s, callFixture(t, s, seed.alpha, seed.beta.ID, "old active"))
+		seed.active = seedLegacyInvitation(t, s, callFixture(t, s, seed.alpha, seed.beta.ID, "old active"))
 		seed.active = mustJoin(t, s, joinParams{projectSelection: projectSelection{Project: seed.beta.ID}, Code: seed.active.InvitationCode})
-		seed.pending = mustCall(t, s, callFixture(t, s, seed.alpha, seed.beta.ID, "old pending"))
+		seed.pending = seedLegacyInvitation(t, s, callFixture(t, s, seed.alpha, seed.beta.ID, "old pending"))
 	})
 
 	return seed
@@ -219,7 +219,7 @@ func TestProcessLifecycleRecovery(t *testing.T) {
 	fresh := assertProcessFreshConversation(t, fixture, seed)
 
 	exported := processJSON[transcript](t, fixture, fixture.projects[0], "dump", "--json", fresh.ID)
-	if len(exported.Messages) != 2 || exported.Conversation.ID != fresh.ID {
+	if len(exported.Messages) != 1 || exported.Conversation.ID != fresh.ID {
 		t.Fatal("fresh export inherited deleted history")
 	}
 
@@ -237,13 +237,12 @@ func assertProcessFreshConversation(t *testing.T, fixture processFixture, seed l
 
 	fresh := processJSON[conversation](t, fixture, fixture.projects[0], "call", "--to", "beta", "--topic", "Fresh after pruning", "--message", "Only this new request belongs to this conversation.", "--json")
 
-	fresh = processJSON[conversation](t, fixture, fixture.projects[1], "join", "--json", fresh.InvitationCode)
-	if fresh.ID == seed.active.ID || fresh.ID == seed.pending.ID || fresh.Ordinal != 3 || fresh.InvitationCode == seed.active.InvitationCode || fresh.InvitationCode == seed.pending.InvitationCode {
+	if fresh.ID == seed.active.ID || fresh.ID == seed.pending.ID || fresh.Ordinal != 3 || fresh.InvitationCode != "" || fresh.State != "active" {
 		t.Fatalf("fresh allocation=%+v", fresh)
 	}
 
 	page := processJSON[receivePage](t, fixture, fixture.projects[1], "receive", "--wait", "0", "--json", fresh.ID)
-	if len(page.Messages) != 2 || page.Messages[0].Body != fresh.InitialMessage.Body || page.AckedSequence != 0 {
+	if len(page.Messages) != 1 || page.Messages[0].Body != fresh.InitialMessage.Body || page.AckedSequence != 0 {
 		t.Fatalf("inherited history=%+v", page)
 	}
 
@@ -262,7 +261,7 @@ func assertFreshStoredContext(t *testing.T, s *store, value conversation) {
 		t.Fatal(err)
 	}
 
-	if threads != 0 || messages != 2 {
+	if threads != 0 || messages != 1 {
 		t.Fatalf("fresh threads=%d messages=%d", threads, messages)
 	}
 

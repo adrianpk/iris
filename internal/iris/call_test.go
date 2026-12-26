@@ -151,13 +151,13 @@ func assertCallOrdinals(t *testing.T, results <-chan conversation, count int) {
 
 	ordinals := []int64{}
 
-	ids, codes := map[string]bool{}, map[string]bool{}
+	ids := map[string]bool{}
 	for value := range results {
-		if ids[value.ID] || codes[value.InvitationCode] {
-			t.Fatalf("reused call identity: %+v", value)
+		if ids[value.ID] || value.InvitationCode != "" || value.State != "active" {
+			t.Fatalf("invalid direct call identity: %+v", value)
 		}
 
-		ids[value.ID], codes[value.InvitationCode] = true, true
+		ids[value.ID] = true
 		ordinals = append(ordinals, value.Ordinal)
 	}
 

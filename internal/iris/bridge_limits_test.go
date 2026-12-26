@@ -113,7 +113,7 @@ func TestBridgeOwnerCapacity(t *testing.T) {
 	for i, key := range []string{"initial", "second", "third"} {
 		active := f.conversation
 		if i > 0 {
-			pending := mustCall(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, key))
+			pending := seedLegacyInvitation(t, f.store, callFixture(t, f.store, f.alpha, f.beta.ID, key))
 			active = mustJoin(t, f.store, joinParams{projectSelection: projectSelection{Project: f.beta.ID}, Code: pending.InvitationCode})
 		}
 
