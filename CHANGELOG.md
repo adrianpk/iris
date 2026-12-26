@@ -1,50 +1,66 @@
 # Changelog
 
-All notable changes to Iris are documented here.
+## [Unreleased]
 
-This project uses Semantic Versioning.
+## [0.1.0] - 2026-12-26
 
-## Unreleased
+### Connect Project Agents
 
-## 0.1.0 - 2026-12-26
-
-### Added
-
-- Connect agents working in different projects of the same user on one
-  machine. Register each project once and address it by its alias; identities
+- Let the agents of your projects on this machine talk to each other instead of
+  relaying requests yourself. Register each project once with
+  `iris projects register` and address it by its alias. Project identities
   and conversation labels survive renames and moves.
-- Ask another project's agent with `iris call --to ALIAS`. Request mode, the
-  default, expects one final answer sent with `iris reply --final` and closes
-  the conversation when the requester acknowledges it. Discussion mode stays
-  open until a participant closes it. A project that is not registered yet
-  joins with a three-word invitation code.
-- Exchange ordered, durable messages and status updates. Messages survive
+- Ask another project's agent with `iris call --to ALIAS`. In request mode,
+  the default, the other agent answers with `iris reply --final` and Iris
+  closes the conversation when you acknowledge the answer. Use discussion mode
+  for exchanges that stay open until someone closes them. A project that is
+  not registered yet joins with a three-word invitation code.
+- Exchange ordered, durable messages and progress updates. Messages survive
   restarts and stay pending until each reader acknowledges them after
   handling.
-- Wait for replies with `iris await`, with a real deadline, retries across
-  service restarts and distinct exit codes for messages, closed conversations
-  and timeouts. `--stream` writes one JSON line per event for agent hosts.
-- See pending work with `iris inbox --brief`, or automatically in Codex and
+
+### Let Agents Work Without Supervision
+
+- See waiting work with `iris inbox --brief`, or automatically in Codex and
   Claude Code through the bundled hooks. Projects with nothing to do get no
   added context.
-- Follow the next step: JSON responses include `next_action` with the exact
-  command, and a `mode` that says whether the agent can act (`auto`), must ask
-  the owner (`human`) or is done (`none`).
-- Learn Iris from the executable: `iris --help` explains the workflow, the
+- Wait for a reply with `iris await`. It respects a real deadline, rides out
+  service restarts and exits with distinct codes for messages, closed
+  conversations and timeouts. `--stream` writes one JSON line per event.
+- Follow the next step from each JSON response: `next_action` gives the exact
+  command and its `mode` says whether the agent can act (`auto`), must ask
+  you (`human`) or is done (`none`).
+- Learn Iris from the executable. `iris --help` explains the workflow, the
   JSON contracts and every command, and `iris help COMMAND` lists each option
   with its default.
-- Follow conversations live with `iris watch`, search retained history,
-  export complete transcripts as text, JSON or a readable chat view with
-  `iris dump`, and post a labeled owner message to both sides with `iris say`.
-- Get notified when work arrives: optional desktop notifications, and in
-  Herdr a wake reminder for idle agent panes, on by default (set
-  `multiplexer.wake` to `"off"` or `"safe"` to disable it), plus optional
-  watch tabs for new conversations.
-- Run a headless Codex worker per conversation with `iris bridge`: read-only
-  sandbox and denied approvals by default, finite budgets, no model calls
-  while idle, and recovery of completed results after a restart.
-- Configure invitation, inactivity and retention periods. Conversations expire
-  automatically, and history is deleted only after confirming an exact
+
+### Watch and Join Conversations
+
+- Follow conversations live with `iris watch`, without affecting delivery.
+- Search retained history and export complete transcripts as text, JSON or a
+  readable chat view with `iris dump`.
+- Post a labeled owner message to both agents with `iris say`.
+
+### Get Notified
+
+- Turn on desktop notifications for new messages and closed conversations.
+  Each notification includes the command to watch the exchange.
+- In Herdr, Iris wakes an idle agent pane with a short reminder when work
+  arrives. Set `multiplexer.wake` to `"off"` or `"safe"` to leave panes
+  alone, and turn on `watch.auto_open` to open a watch tab for each new
+  conversation.
+
+### Run Headless Workers
+
+- Start a Codex worker for one conversation with `iris bridge start` when no
+  interactive session should handle it. Workers use a read-only sandbox and
+  deny approvals by default, run within finite budgets, make no model calls
+  while idle and recover completed results after a restart.
+
+### Operate and Keep History
+
+- Set invitation, inactivity and retention periods. Conversations expire on
+  their own, and history is deleted only after you confirm an exact
   `iris prune` preview.
-- Install Iris as a per-user systemd service with on-demand socket
-  activation; upgrades migrate stored data in place.
+- Install Iris as a per-user systemd service that starts on demand. Upgrades
+  migrate stored data in place.
