@@ -16,11 +16,12 @@ func (app *App) runReceive(ctx context.Context, args []string) error {
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	flags.StringVar(&params.ConsumerID, "consumer", "manual", "consumer identity")
 	flags.StringVar(&params.Cursor, "cursor", "", "scoped page cursor")
+	flags.BoolVar(&params.Retained, "retained", false, "allow delivery from terminal conversations")
 	flags.IntVar(&params.Limit, "limit", 50, "maximum messages in page")
 	flags.IntVar(&params.WaitSeconds, "wait", 30, "wait seconds, 0 through 60")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris receive [--consumer <id>] [--wait <seconds>] [--limit <count>] [--cursor <cursor>] [--project <selector>] [--json] <conversation-id>\nReading does not acknowledge processing.\n")
+		return app.flagError(err, "Usage: iris receive [--consumer <id>] [--wait <seconds>] [--limit <count>] [--cursor <cursor>] [--retained] [--project <selector>] [--json] <conversation-id>\nReading does not acknowledge processing.\n")
 	}
 
 	if flags.NArg() != 1 {

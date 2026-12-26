@@ -83,6 +83,8 @@ func (app *App) runCommand(ctx context.Context, args []string) error {
 		return app.runCall(ctx, args[1:])
 	case "projects":
 		return app.runProjects(ctx, args[1:])
+	case "inbox":
+		return app.runInbox(ctx, args[1:])
 	case "stats":
 		return app.runStats(ctx, args[1:])
 	}

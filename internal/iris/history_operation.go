@@ -6,6 +6,8 @@ func (s *store) handleHistory(ctx context.Context, req request) response {
 	switch req.Operation {
 	case "conversations", "search":
 		return typedOperation(ctx, req, s.listConversations)
+	case "inbox":
+		return typedOperation(ctx, req, s.inbox)
 	case "show":
 		return typedOperation(ctx, req, s.showConversation)
 	case "dump.open":

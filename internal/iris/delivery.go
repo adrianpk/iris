@@ -12,6 +12,7 @@ type receiveParams struct {
 	conversationParams
 	ConsumerID  string `json:"consumer_id"`
 	Cursor      string `json:"cursor,omitempty"`
+	Retained    bool   `json:"retained,omitempty"`
 	Limit       int    `json:"limit,omitempty"`
 	WaitSeconds int    `json:"wait_seconds,omitempty"`
 }

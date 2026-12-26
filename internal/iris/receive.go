@@ -8,6 +8,10 @@ import (
 )
 
 func (s *store) receive(ctx context.Context, params receiveParams) (receivePage, error) {
+	if params.Retained && params.WaitSeconds != 0 {
+		return receivePage{}, problem("invalid_request", "retained delivery requires a zero wait")
+	}
+
 	params, err := prepareReceive(params)
 	if err != nil {
 		return receivePage{}, err
@@ -60,7 +64,7 @@ func (s *store) receiveTx(ctx context.Context, tx *sql.Tx, params receiveParams,
 		return receiveOutcome{}, err
 	}
 
-	if state.state == "closed" || state.state == "expired" {
+	if !params.Retained && terminalDelivery(state.state) {
 		return receiveOutcome{problem: problem("conversation_inactive", "closed or expired history is unavailable to receive")}, nil
 	}
 
@@ -145,4 +149,8 @@ func readDeliveryPage(ctx context.Context, tx *sql.Tx, position consumerPosition
 	}
 
 	return page, nil
+}
+
+func terminalDelivery(state string) bool {
+	return state == "closed" || state == "expired"
 }
