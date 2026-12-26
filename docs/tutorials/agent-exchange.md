@@ -43,5 +43,8 @@ line 2. Beta sends line 4 with `iris reply --to alpha --final`. Alpha uses the
 acknowledgment command in the final answer's `next_action` after processing
 it. Iris closes the request with reason `answered`.
 
+Neither prompt names a command. Each agent reads `iris --help` for the
+workflow and follows `next_action` in the responses.
+
 For a longer exchange, either agent can run await in a session-owned
 background job and retrieve the result. See the [agent protocol](../reference/agent-protocol.md).

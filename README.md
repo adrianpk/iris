@@ -147,6 +147,11 @@ explains how to preserve a consistent SQLite snapshot before maintenance.
 
 ## Agent integration
 
+Agents learn Iris from the executable: `iris --help` covers the workflow,
+the JSON contracts and every command of the installed version, and
+`iris help COMMAND` lists each command's options. A project's instructions
+only need to say that it is registered in Iris and to run `iris --help`.
+
 To use Iris from existing agent sessions, follow
 [Integrate an existing agent session](docs/how-to/integrate-an-agent.md).
 Install the Codex or Claude Code hooks to see actionable conversations on the

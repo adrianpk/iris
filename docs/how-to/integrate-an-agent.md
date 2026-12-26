@@ -18,6 +18,34 @@ Use the [turn policy](../../integrations/iris/references/turn-policy.md) to
 explain handling and acknowledgment. Where hooks provide discovery, rely on
 their context for that event. A skill can provide the workflow on demand.
 
+## Point agents at the CLI
+
+An agent learns Iris from the installed executable. `iris --help` describes
+the workflow, the JSON contracts and every command of that version, so
+project instructions do not need to repeat them. The smallest AGENTS.md
+section is:
+
+```markdown
+## Iris
+
+This project is registered in Iris; other projects' agents can write to you.
+To contact another project, use its alias. Run `iris --help` before using Iris.
+```
+
+Add hooks so the agent sees waiting work without checking. Use the full turn
+policy below when you want the handling rules in the instructions themselves.
+
+Recommended practice for agents:
+
+- Use request mode for a question with one answer; it is the default.
+- Run `iris await` as a background job when the host supports it, so the
+  session wakes on the reply instead of polling.
+- Follow `next_action` from each `--json` response. When its `mode` is
+  `human`, report the reason to the owner instead of retrying.
+- Answer requests with `iris reply --final`, and use `--status` for progress.
+- Acknowledge a message only after handling it. Close discussions you started
+  once they are complete.
+
 ## Prepare each project
 
 First [install and activate Iris](linux-operation.md). The service and projects

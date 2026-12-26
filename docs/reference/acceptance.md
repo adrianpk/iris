@@ -30,6 +30,7 @@ boundaries; they fail rather than skip missing prerequisites.
 | 20. Desktop notifications | Committed notices are coalesced, failures stay outside delivery, and disabled settings run no notifier. | `TestDesktopNoticesCommitOnly`, `TestDesktopCoalescingWindow`, `TestMissingDesktopNotifier`, `TestProcessDesktopNotifications`, `TestProcessDesktopNotificationsDisabled` | `make verify`, `make test-integration` |
 | 21. Multiplexer and watch | The default wake prompts the addressed idle agent with per-conversation rate limiting, safe wake skips unknown drafts, desktop notification works without Herdr, and one watch tab exits at closure. | `TestProcessHerdrSafe`, `TestProcessHerdrAlways`, `TestProcessDesktopNotifications` | `make test-integration` |
 | 22. Owner messages | Both participants receive labeled owner messages and can discover them in the inbox. Ordinary send and reply cannot create them. | `TestReplyRejectsOwnerKind`, `TestProcessSay` | `make verify`, `make test-integration` |
+| 23. Self-describing CLI | Root and command help cover every dispatched command, option, next action and mode, every spelling prints the same help, and owner-only failures report mode `human`. | `TestHelpCatalogCoversDispatch`, `TestHelpDocumentsEveryCommand`, `TestHelpRootGuide`, `TestHelpShowsDefaults`, `TestNextActionOwnerModes` | `make verify` |
 
 `make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning

@@ -1,5 +1,10 @@
 # Agent protocol
 
+`iris --help` is the self-contained guide for agents: the product overview,
+the agent workflow, these contracts and every command. `iris help COMMAND`
+lists a command's options with their defaults. Both are generated from the
+executable's own command catalog, so they describe the installed version.
+
 Iris uses versioned JSON envelopes. The `call`, `join`, `send`, `reply`, `receive`,
 `await`, `ack`, `close` and `inbox` commands attach `next_action` to success
 and error envelopes. Errors from these commands use stderr. Alias selection can also supply candidate IDs and topics as structured error data.
@@ -11,8 +16,16 @@ and error envelopes. Errors from these commands use stderr. Alias selection can 
 explanation. When available, `argv` is an array of executable arguments:
 
 ```json
-{"action":"await_reply","argv":["iris","await","0123456789abcdef0123456789abcdef"],"reason":"Wait for the next addressed message."}
+{"action":"await_reply","mode":"auto","argv":["iris","await","0123456789abcdef0123456789abcdef"],"reason":"Wait for the next addressed message."}
 ```
+
+`next_action.mode` says who acts next:
+
+| Mode | Meaning | Examples |
+| --- | --- | --- |
+| `auto` | The agent can take the step itself. | Every action other than `done` and `none`. |
+| `human` | Only the owner can resolve it. Report the `reason` to the owner. Any `argv` is the owner's command, not one for the agent. | Unregistered project, unreachable service, executable and database mismatch, pending approval, uncertain worker effects. |
+| `none` | Nothing remains. | `done`, and errors without an applicable step. |
 
 Pass arguments individually to a process launcher. Use the same project and
 consumer as the exchange. A suggested reply contains the literal `<message>`

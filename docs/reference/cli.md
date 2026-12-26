@@ -1,6 +1,8 @@
 # Command reference
 
-Run `iris --help` or `iris COMMAND --help` for supported syntax. Flags precede
+Run `iris --help` for the overview, agent workflow and contracts, and
+`iris help COMMAND` or `iris COMMAND --help` for a command's description and
+every option with its default. Flags precede
 positional operands. Root and command help work without configuration, runtime
 roots or a service. Human output is default. Commands that accept `--json`
 write one versioned success envelope to stdout; failures leave stdout empty and

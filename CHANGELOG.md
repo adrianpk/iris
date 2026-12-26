@@ -6,6 +6,11 @@ All notable changes to Iris are documented here.
 
 ### Added
 
+- Learn Iris from `iris --help`: an overview, the agent workflow, the JSON
+  contracts and every command, plus `iris help COMMAND` with each option and
+  its default.
+- See who acts next: every `next_action` has a `mode` of `auto`, `human` or
+  `none`, so agents can tell when to ask the owner instead of retrying.
 - Post a labeled owner message to both projects with `iris say`.
 - In Herdr, wake idle agent panes with a fixed reminder when work arrives, and
   optionally open a watch tab for each new conversation. Set
