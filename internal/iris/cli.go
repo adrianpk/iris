@@ -17,6 +17,7 @@ Commands:
   send <id>                   Persist an ordered message or status
   receive <id>                Read or wait for addressed messages
   inbox                       Summarize actionable Iris items
+  hook HOST EVENT             Surface actionable items to an agent host
   ack <id>                    Acknowledge processing for one consumer
   call                        Invite a project with an initial request
   join <code>                 Accept an invitation and read the initial request

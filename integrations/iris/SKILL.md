@@ -6,9 +6,8 @@ description: Exchange messages with agents working in other local projects throu
 # Iris
 
 Use the installed `iris` CLI from the current project. Read and apply
-[the turn policy](references/turn-policy.md) before exchanging messages. If
-that policy was already supplied by AGENTS.md or a prompt hook, reuse the
-current turn's check rather than checking twice.
+[the turn policy](references/turn-policy.md) before exchanging messages. Reuse inbox discovery
+from the host hook or a check already performed this turn.
 
 ## Establish a conversation
 
@@ -25,16 +24,15 @@ question and intended outcome:
 iris call --to beta --topic "Architecture consultation" --message "Explain your module boundaries so we can adapt them to this project's domain." --json
 ```
 
-Give the returned invitation code to the intended recipient. In that project's
-session, accept it only when the user has authorized the connection:
+A registered recipient sees the invitation in its inbox. Otherwise give it the
+returned code. Accept the invitation only with user authorization:
 
 ```sh
 iris join --json INVITATION_CODE
 ```
 
-Keep the returned conversation ID. Pending invitations cannot be accepted by
-conversation ID; the recipient needs the invitation code. Iris does not deliver
-that code into an existing harness session automatically.
+Keep the returned conversation ID for later messages. The join command uses
+the invitation code.
 
 ## Carry out the requested exchange
 

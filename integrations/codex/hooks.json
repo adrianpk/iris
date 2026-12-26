@@ -1,13 +1,34 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "iris hook codex SessionStart",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/skills/iris/scripts/prompt-hook.py\"",
-            "timeout": 5,
-            "statusMessage": "Loading Iris communication instructions"
+            "command": "iris hook codex UserPromptSubmit",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "iris hook codex Stop",
+            "timeout": 5
           }
         ]
       }

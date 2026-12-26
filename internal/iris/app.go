@@ -26,6 +26,12 @@ func NewApp(stdout, stderr io.Writer) *App {
 
 // Run executes one command and returns its process exit code.
 func (app *App) Run(ctx context.Context, args []string) int {
+	if len(args) > 0 && args[0] == "hook" {
+		app.runHook(ctx, args[1:])
+
+		return 0
+	}
+
 	if err := app.run(ctx, args); err != nil {
 		if writeErr := app.reportError(err, slices.Contains(args, "--json") || slices.Contains(args, "--json=true")); writeErr != nil {
 			return 1
