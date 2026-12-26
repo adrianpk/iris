@@ -24,7 +24,7 @@ func defaultLifecyclePolicy() lifecyclePolicy {
 }
 
 func defaultSettings() settings {
-	return settings{SchemaVersion: 1, MaxConnections: 128, RequestTimeoutSeconds: 10, Lifecycle: defaultLifecyclePolicy(), Multiplexer: multiplexerSettings{Wake: "safe"}}
+	return settings{SchemaVersion: 1, MaxConnections: 128, RequestTimeoutSeconds: 10, Lifecycle: defaultLifecyclePolicy(), Multiplexer: multiplexerSettings{Wake: wakeAlways}}
 }
 
 func (policy lifecyclePolicy) validate() error {

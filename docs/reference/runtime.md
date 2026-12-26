@@ -26,7 +26,7 @@ The optional configuration is a version-1 JSON object:
   "max_connections": 128,
   "request_timeout_seconds": 10,
   "multiplexer": {
-    "wake": "safe"
+    "wake": "always"
   },
   "watch": {
     "auto_open": false
@@ -55,13 +55,14 @@ The notification includes fixed Iris text, project aliases and a watch
 command. The daemon logs notifier failures once per process and continues
 delivery. See [desktop notifications](../how-to/desktop-notifications.md).
 
-`multiplexer.wake` defaults to `"safe"` and requires an empty draft to be
-verified before Iris can type. Herdr 0.9.5 cannot verify that condition, so
-safe wake skips pane input. Set `"off"` to disable pane wake or `"always"`
-to submit the fixed inbox reminder to an idle agent in the addressed project.
-With `"always"`, Iris can append its reminder to an existing draft and submit
-the combined text. It attempts no more than one prompt per conversation and
-recipient project in 30 seconds.
+`multiplexer.wake` defaults to `"always"`. When Herdr is available to the
+daemon, Iris submits a fixed inbox reminder to an idle agent in the addressed
+project. If you were typing in that pane, your draft is submitted together
+with the reminder; you see both in the agent's input and can clarify. `"safe"`
+types only after verifying an empty draft. Herdr 0.9.5 cannot verify that, so
+with `"safe"` Iris never types into the pane. `"off"` disables pane wake. Iris
+attempts no more than one prompt per conversation and recipient project in 30
+seconds.
 
 `watch.auto_open` defaults to false. When enabled with Herdr available to the
 daemon, a new conversation opens a tab named for the project pair without

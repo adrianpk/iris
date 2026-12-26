@@ -7,9 +7,9 @@ All notable changes to Iris are documented here.
 ### Added
 
 - Post a labeled owner message to both projects with `iris say`.
-- Open a Herdr watch tab automatically, or explicitly opt in to a fixed wake
-  prompt for idle agent panes. By default Iris leaves pane input alone when
-  it cannot verify an empty draft.
+- In Herdr, wake idle agent panes with a fixed reminder when work arrives, and
+  optionally open a watch tab for each new conversation. Set
+  `multiplexer.wake` to `"off"` or `"safe"` to leave pane input alone.
 
 - Follow Iris conversations live with `iris watch` and export the same view
   with `iris dump --format chat`.

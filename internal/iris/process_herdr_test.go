@@ -26,7 +26,7 @@ esac
 `
 
 func TestProcessHerdrSafe(t *testing.T) {
-	fixture, log := herdrFixture(t, `{"watch":{"auto_open":true}}`)
+	fixture, log := herdrFixture(t, `{"multiplexer":{"wake":"safe"},"watch":{"auto_open":true}}`)
 	fixture.start(t)
 
 	alpha, beta := fixture.projects[0], fixture.projects[1]
@@ -46,12 +46,13 @@ func TestProcessHerdrSafe(t *testing.T) {
 
 	ended := waitForNotifyLog(t, log, 3)
 	if strings.Count(ended, "tab create") != 1 || !strings.Contains(ended, "watch-exit 0") || strings.Contains(ended, "agent ") || strings.Contains(ended, "Private topic") {
-		t.Fatalf("unexpected default or watch behavior: %q", ended)
+		t.Fatalf("unexpected safe wake or watch behavior: %q", ended)
 	}
 }
 
 func TestProcessHerdrAlways(t *testing.T) {
-	fixture, log := herdrFixture(t, `{"multiplexer":{"wake":"always"}}`)
+	// The default wake policy submits without a draft guard; no setting is needed.
+	fixture, log := herdrFixture(t, `{}`)
 	fixture.start(t)
 
 	alpha, beta := fixture.projects[0], fixture.projects[1]
