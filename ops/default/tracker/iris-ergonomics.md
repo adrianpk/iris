@@ -14,15 +14,15 @@ Model: [Iris data model](../spec/iris-model.md)
 
 Base branch: `dev`
 
-Active slice: none; Slice 1 starts when Looper preflight passes.
+Active slice: Slice 2, in-progress; await and next action.
 
-Active tasks: none.
+Active tasks: T2.1 through T2.4.
 
 Execution gate: authorized by the maintainer on 2026-12-26 for Looper
 execution. Startup requires the committed and pushed artifacts and a passing
 preflight.
 
-Progress: 0 of 5 slices delivered; 0 of 20 tasks completed.
+Progress: 1 of 5 slices delivered; 4 of 20 tasks completed.
 
 ## Entry conditions
 
@@ -33,15 +33,15 @@ Progress: 0 of 5 slices delivered; 0 of 20 tasks completed.
 | Spec accepted | satisfied | Maintainer accepted the spec, including P1 to P8, on 2026-12-26. |
 | Plan and tracker drafted | satisfied | Five slices, 20 tasks, five linked tickets. |
 | Plan approved for Looper execution | satisfied | Maintainer approved on 2026-12-26; Codex may run the controller (MD1). |
-| Artifacts committed and pushed to `origin/dev` | pending | Planning commit on `dev`, then push. |
+| Artifacts committed and pushed to `origin/dev` | satisfied | Planning commit `52407c3` is published on `origin/dev`. |
 | Live acceptance environment for AC18 | pending | Authenticated Codex and Claude Code CLIs available at Slice 5. |
 
 ## Slice status
 
 | Slice | Short Name | Status | Branch | Expected PR title | PR | Report |
 | --- | --- | --- | --- | --- | --- | --- |
-| Slice 1 | inbox and hooks | planned | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | none | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
-| Slice 2 | await and next action | planned | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | none | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
+| Slice 1 | inbox and hooks | delivered | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | `#11` | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
+| Slice 2 | await and next action | in-progress | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | none | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
 | Slice 3 | alias addressing and requests | planned | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | none | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
 | Slice 4 | watch and notifications | planned | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
 | Slice 5 | multiplexer and owner input | planned | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
@@ -50,19 +50,19 @@ Progress: 0 of 5 slices delivered; 0 of 20 tasks completed.
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T1.1 | planned | `build(checks): port Iris contract checks to Go` | none | not run |
-| T1.2 | planned | `feat(inbox): summarize actionable Iris items` | none | not run |
-| T1.3 | planned | `feat(integrations): surface Iris inbox through host hooks` | none | not run |
-| T1.4 | planned | `docs(integration): document hook-based inbox discovery` | none | not run |
+| T1.1 | completed | `build(checks): port Iris contract checks to Go` | `f972a3078877` | Passed on merged PR `#11` head. |
+| T1.2 | completed | `feat(inbox): summarize actionable Iris items` | `b7000642fb8e` | Passed on merged PR `#11` head. |
+| T1.3 | completed | `feat(integrations): surface Iris inbox through host hooks` | `#11` | not run |
+| T1.4 | completed | `docs(integration): document hook-based inbox discovery` | `95cd1fab5e73` | Passed on merged PR `#11` head. |
 
 ## Slice 2 Tasks
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T2.1 | planned | `feat(protocol): report the next Iris step` | none | not run |
-| T2.2 | planned | `feat(await): wait for actionable Iris events` | none | not run |
-| T2.3 | planned | `feat(await): stream Iris events for agent hosts` | none | not run |
-| T2.4 | planned | `docs(protocol): document await and next actions` | none | not run |
+| T2.1 | in-progress | `feat(protocol): report the next Iris step` | none | not run |
+| T2.2 | in-progress | `feat(await): wait for actionable Iris events` | none | not run |
+| T2.3 | in-progress | `feat(await): stream Iris events for agent hosts` | none | not run |
+| T2.4 | in-progress | `docs(protocol): document await and next actions` | none | not run |
 
 ## Slice 3 Tasks
 

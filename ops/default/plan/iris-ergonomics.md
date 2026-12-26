@@ -26,7 +26,7 @@ Base branch: `dev`
 
 Executor: Looper; Codex may run the controller and workers (spec MD1).
 
-Active slice: none; Slice 1 starts when Looper preflight passes.
+Active slice: Slice 2, in-progress; await and next action.
 
 ## Objective
 

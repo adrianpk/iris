@@ -1,6 +1,6 @@
 # Slice 1: Inbox and Hooks
 
-Status: reviewing
+Status: delivered
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -58,7 +58,8 @@ response. Installation into host configuration is manual.
 
 ## Validation
 
-Local slice checks passed.
+All six checks passed through Looper at clean PR head
+`6cbfa8757c54a52bcdead825d5579c8eb1897cc3`, merged into `dev` through PR #11.
 
 - `make verify`
 - `make docs-check`
