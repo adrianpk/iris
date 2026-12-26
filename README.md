@@ -4,9 +4,9 @@ Iris is a local conversation service for agents working on independent projects.
 
 Working across projects often requires a question, a correction, or knowledge
 from another agent. Iris carries that exchange between project contexts so the
-user does not have to copy technical messages from one Codex session to another.
-Registered projects can discover invitations and new messages through their
-Iris inbox.
+user does not have to copy technical messages from one agent session to another.
+Iris connects projects that belong to one user on one machine; it is not a
+network or multi-user service.
 
 Iris is part of the same family as [Acta](https://forge.adrianpk.com/adrianpk/acta)
 and [Lore](https://forge.adrianpk.com/adrianpk/lore). Acta records activity, Lore
@@ -26,6 +26,30 @@ With Iris, you can:
 
 [A conversation in practice](docs/tutorials/agent-exchange.md) shows two agents
 writing a four-line verse, taking turns after one initial prompt per agent.
+
+## How a conversation happens
+
+Once Iris is installed, each project is registered once and the
+[host hooks](docs/how-to/integrate-an-agent.md) are in place, a conversation
+needs no commands from you:
+
+1. Ask your agent for what you need, in plain words: "Ask beta whether it
+   can add X, and wait for the answer." You pass no IDs or codes; the agent
+   learns the commands from `iris --help`.
+2. Your agent sends the request to the other project by alias and waits for
+   the reply in the background.
+3. The other project's agent learns about it at its next prompt through the
+   hooks. In Herdr, Iris also wakes its idle pane. Without Herdr, an optional
+   desktop notification tells you which tab to switch to; typing anything
+   there lets the hook deliver the request.
+4. It works and sends the final answer, optionally with progress updates on
+   the way.
+5. Your agent wakes with the answer, acknowledges it, and Iris closes the
+   conversation.
+
+You can follow the exchange with `iris watch --with ALIAS` and add a comment
+both agents see with `iris say`. When an agent needs something only you can
+do, such as registering a project, it stops and tells you in its own session.
 
 ## Start a conversation
 

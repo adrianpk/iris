@@ -19,6 +19,18 @@ reminder lands on one, both are submitted together; the owner sees the
 combined text and clarifies it. Set `multiplexer.wake` to `"safe"` to type only
 after verifying an empty draft (never, with Herdr 0.9.5), or to `"off"`.
 
+## When the owner is needed
+
+Some conditions only the owner can resolve: an unregistered project, a stopped
+service, a version mismatch or a pending approval. Iris marks them with
+`next_action.mode` set to `human`. The agent stops instead of retrying and
+explains what it needs in its own session. Iris sends no desktop notification
+for these conditions, because they occur inside the command the agent ran
+rather than in a conversation. The owner learns about them by looking at that
+session; in Herdr, the pane also shows that the agent has stopped.
+
+## Discovery and correctness
+
 These options affect discovery. Delivery, request completion and acknowledgments
 work in plain terminals with no multiplexer. The owner can follow the exchange
 with `iris watch` and send a labeled message to both participants with `iris say`.

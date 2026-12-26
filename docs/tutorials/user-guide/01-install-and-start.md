@@ -32,4 +32,4 @@ and `journalctl --user -u iris.service -b -n 100 --no-pager`. Follow
 [backup and recovery](../../how-to/backup-recovery.md) for startup causes;
 do not broaden file permissions or edit migration checksums.
 
-Next: [Invite another project](02-connect-projects.md).
+Next: [Complete a request by alias](02-connect-projects.md).

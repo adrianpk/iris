@@ -69,7 +69,12 @@ parameters, defaults, bounds, durability and error behavior.
 ## Alias selection
 
 `await`, `close`, `show`, `dump`, `watch` and `say` accept `--with ALIAS`. Use `reply --to
-ALIAS` to select the same scope when sending a reply. All select the open
+ALIAS` to select the same scope when sending a reply. The alias always names
+the other project, seen from the selected project: from alpha's directory a
+conversation with beta is `--with beta`, and from beta's directory the same
+conversation is `--with alpha`. Iris selects the current project from the
+working directory. Outside a registered project, add `--project SELECTOR` or
+use the conversation ID. All select the open
 conversation for that registered project and peer. `--topic` narrows the
 selection by exact, case-sensitive equality. Ambiguity returns
 `ambiguous_conversation` with IDs, pair ordinals and topics under

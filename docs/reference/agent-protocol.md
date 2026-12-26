@@ -27,6 +27,10 @@ explanation. When available, `argv` is an array of executable arguments:
 | `human` | Only the owner can resolve it. Report the `reason` to the owner. Any `argv` is the owner's command, not one for the agent. | Unregistered project, unreachable service, executable and database mismatch, pending approval, uncertain worker effects. |
 | `none` | Nothing remains. | `done`, and errors without an applicable step. |
 
+Iris does not notify the owner about a `human` action. The agent stops and
+reports the reason in its own session; the owner sees it there. See
+[wake-up layers](../explanation/wake-up-layers.md#when-the-owner-is-needed).
+
 Pass arguments individually to a process launcher. Use the same project and
 consumer as the exchange. A suggested reply contains the literal `<message>`
 placeholder for the authorized response. Topics and message bodies never enter
