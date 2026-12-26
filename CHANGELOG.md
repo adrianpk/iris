@@ -6,6 +6,10 @@ All notable changes to Iris are documented here.
 
 ### Added
 
+- See pending Iris work with `iris inbox` or in Codex and Claude Code hooks.
+  Summaries show a command for each conversation and leave message bodies out
+  of hook context.
+
 - Register local projects with stable identities and readable aliases, and keep
   conversation labels intact when a project is renamed or moved.
 - Invite another project with a three-word code, deliver the initial request on

@@ -68,9 +68,9 @@ A cursor grants no participation rights.
 
 Empty waits subscribe before rechecking storage, release SQLite, and block
 until notification, cancellation, disconnect or timeout. The receive deadline
-is the requested wait plus five seconds on both sides of the socket. Closed
-and expired conversations fail with `conversation_inactive`. Reads, waits and
-duplicate retries do not renew inactivity.
+is the requested wait plus five seconds on both sides of the socket. Ordinary
+receive fails with `conversation_inactive` for closed or expired conversations.
+Reads, waits and duplicate retries do not renew inactivity.
 
 ## Acknowledge
 
@@ -103,3 +103,11 @@ is reserved for a terminal event. Encoded request and response ceilings are
 `--json` prints one success envelope to stdout. Failures leave stdout empty
 and write an error envelope to stderr. Exit codes are 0 for success, 2 for
 invalid CLI usage, 1 for service/operating failure, and 130 for interruption.
+
+## Retained delivery
+
+To process an inbox terminal notice, a joined participant can run
+`iris receive --retained --consumer iris-agent --wait 0 --json CONVERSATION_ID`.
+This delivers outstanding addressed messages through the terminal notice in
+sequence order. Use the same consumer to acknowledge each processed item.
+For a protocol client, set `retained: true` and leave `wait_seconds` at zero.

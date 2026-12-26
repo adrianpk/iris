@@ -22,7 +22,9 @@ transcripts. See [history](history.md) for both forms.
 | `join CODE` | Accept the intended recipient's invitation; optional `--project`. |
 | `close ID` | Idempotent terminal transition; optional `--project`. |
 | `send ID` | Body input as for call; optional `--project`, `--to`, `--kind`, `--reply-to`, `--correlation-id`, `--idempotency-key`. |
-| `receive ID` | `--project`, `--consumer`, `--wait`, `--limit`, `--cursor`; reading never acknowledges processing. |
+| `receive ID` | `--project`, `--consumer`, `--wait`, `--limit`, `--cursor`, `--retained`; reading leaves acknowledgments unchanged. |
+| `inbox` | Actionable items for `--project` and `--consumer`; output with `--brief` or `--json`. |
+| `hook HOST EVENT` | Read event JSON from stdin and surface the inbox to Codex or Claude Code. |
 | `ack ID` | Required `--message-id`, optional `--project` and `--consumer`; ordered processing acknowledgment. |
 | `conversations` | Scoped history with common filters below; all lifecycle states by default; `--active` selects pending/active. |
 | `search` | Scoped retained history with literal `--text` and common filters. |
@@ -46,7 +48,7 @@ that issued them. `show` and `dump` cannot guess an ordinal without a pair.
 
 The private operation groups are `projects.register`, `projects.list`,
 `projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `receive`,
-`ack`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
+`ack`, `inbox`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
 `dump.close`, `prune.preview` and `prune.confirm`. Bridge owner RPCs are an
 internal authority boundary: `bridge.claim`, `bridge.status`, `bridge.stop`,
 `bridge.renew`, `bridge.checkpoint`, `bridge.receive`, `bridge.record`,
@@ -56,3 +58,33 @@ owner tokens and pending result bodies are not public status fields.
 See [projects](projects.md), [delivery](delivery.md), [history](history.md),
 [lifecycle](lifecycle.md), [bridge](bridge.md), and [runtime](runtime.md) for typed
 parameters, defaults, bounds, durability and error behavior.
+
+## Inbox and host events
+
+`iris inbox` defaults to `--brief` and consumer `iris-agent`. It reads pending
+invitations for the registered recipient, unacknowledged addressed messages
+and status updates, and unacknowledged terminal notices for joined
+participants. It leaves delivery, acknowledgment and activity state unchanged.
+
+Brief output has one body-free line per conversation, newest activity first,
+up to 20 lines plus `+N more` when needed. Empty and unregistered scopes produce
+no brief output and exit 0. If the service is unreachable, the command exits 1
+with a diagnostic on stderr. JSON returns a success envelope with
+`result.schema_version`, an `items` array and a `more` count. Each item has
+`conversation_id`, `peer_alias`, `messages`, `statuses`, `invitation`, an
+optional `terminal_state` and a `next_action` with `action`, `argv` and
+`reason`. Generated receive commands use the default consumer. When checking
+with a custom consumer, set that same consumer on the follow-up receive and ack.
+
+For terminal items, `receive --retained --wait 0` delivers unread addressed
+history and its terminal notice to a joined participant using the same
+ordering and acknowledgment rules. Ordinary receive continues to reject closed
+or expired conversations.
+
+`iris hook claude-code EVENT` and `iris hook codex EVENT` accept
+`SessionStart`, `UserPromptSubmit` and `Stop`. The hook scopes its read to the
+event's working directory. Start and prompt responses use
+`hookSpecificOutput.additionalContext`. Stop returns `decision: block` with
+the brief lines as the reason only when the event sets `stop_hook_active` to
+false and there is work. Empty, guarded and failed checks exit 0 with no
+output. See the [installation procedure](../how-to/integrate-an-agent.md).

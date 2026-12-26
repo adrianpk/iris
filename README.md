@@ -5,8 +5,8 @@ Iris is a local conversation service for agents working on independent projects.
 Working across projects often requires a question, a correction, or knowledge
 from another agent. Iris carries that exchange between project contexts so the
 user does not have to copy technical messages from one Codex session to another.
-Only a short invitation code needs to move between projects to start the
-conversation.
+Registered projects can discover invitations and new messages through their
+Iris inbox.
 
 Iris is part of the same family as [Acta](https://forge.adrianpk.com/adrianpk/acta)
 and [Lore](https://forge.adrianpk.com/adrianpk/lore). Acta records activity, Lore
@@ -124,9 +124,10 @@ explains how to preserve a consistent SQLite snapshot before maintenance.
 
 To use Iris from existing agent sessions, follow
 [Integrate an existing agent session](docs/how-to/integrate-an-agent.md).
-It covers project registration, an AGENTS.md directive, a Codex prompt hook,
-and an importable [Iris skill](integrations/iris/SKILL.md), with explicit setup
-and verification steps for each option.
+Install the Codex or Claude Code hooks to see actionable conversations on the
+next prompt. For a manual check, run `iris inbox --brief` from your project.
+The guide also covers project instructions and the importable
+[Iris skill](integrations/iris/SKILL.md).
 
 Start one foreground worker in each joined project when automatic exchange is
 needed:

@@ -1,6 +1,7 @@
 # Acceptance coverage
 
-The ten groups below define the v1 acceptance boundary. Unit fixtures use real
+Groups 1 through 10 define the v1 acceptance boundary. Later groups cover
+agent ergonomics. Unit fixtures use real
 SQLite/Unix sockets and controlled clocks where needed. Process tests build the
 actual executable. User-systemd and Codex checks require their real external
 boundaries; they fail rather than skip missing prerequisites.
@@ -17,6 +18,8 @@ boundaries; they fail rather than skip missing prerequisites.
 | 8. Operation | Private inherited socket, actual activation/restart/disconnect/shutdown and consistent restore. | `TestActivationDescriptors`, `TestProcessBackupRestore`, `TestSystemdOperation` | `make verify`, `make test-integration`, `make test-systemd` |
 | 9. Bridge | Real project-local proof, reply plus durable acknowledgment, lost-result recovery, resumption and idle counts. | `TestBridgeLiveExchange` | `make test-bridge` |
 | 10. Security | Invalid/oversized input, scope/ownership, peer injection, denied approval and private modes. | `TestSecurityPeerInput`, `TestSecurityBridgeScope`, `TestSecurityRecoveryFrames`, `TestBridgeDeclinedRecovery`, `TestSystemdOperation` | `make verify`, `make test-systemd` |
+| 11. Inbox | Empty and unregistered scopes are silent, daemon failure uses stderr, and summaries are bounded, body-free and scoped by acknowledgment. | `TestInboxBound`, `TestProcessInbox` | `make verify`, `make test-integration` |
+| 12. Host hooks | Both host event formats surface inbox lines only when actionable and honor the Stop continuation guard. | `TestHookHostEvents`, `TestHookSilent` | `make verify` |
 
 `make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning

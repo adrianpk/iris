@@ -34,8 +34,8 @@ attributing old evidence to it. Do not describe the coverage-map checker or a
 selected test run as the complete gate.
 
 `make verify` retains strict lint and ordinary Go tests and also checks document
-links, delivery identities, public operation/schema contracts, the ten-group
-acceptance map and source installation/removal. The other targets cover actual
+links, delivery identities, public operation/schema contracts, the consecutive
+acceptance groups and source installation/removal. The other targets cover actual
 processes, user-systemd operation and real Codex execution separately. See the
 [acceptance reference](../reference/acceptance.md) for decisive assertions and
 [the live example](../reference/acceptance.md#reproduce-the-live-exchange).

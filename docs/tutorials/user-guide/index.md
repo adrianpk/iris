@@ -17,6 +17,7 @@ Use the same shell for the examples that define `demo` and `conversation`.
 The workers run as background jobs in that shell. All example project files
 are created deliberately by you; Iris does not generate project-local state.
 
-For agents in existing interactive sessions, use
-[the integration guide](../../how-to/integrate-an-agent.md) to choose project
-instructions, a prompt hook or an importable skill instead of bridge workers.
+For agents in existing Codex or Claude Code sessions, follow
+[the integration guide](../../how-to/integrate-an-agent.md) to install the
+host hooks and see work appear at the next prompt. Run `iris inbox --brief`
+from a registered project to see the same summary in a terminal.
