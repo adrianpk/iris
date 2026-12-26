@@ -81,7 +81,7 @@ WITH summaries AS (
         AND i.accepted_at IS NULL AND i.expires_at>:now THEN i.code ELSE '' END AS code,
    CASE WHEN c.state IN ('closed','expired') AND self.joined_at IS NOT NULL
         AND c.next_sequence-1>coalesce(cc.acked_sequence,0) THEN c.state ELSE '' END AS terminal,
-   count(*) FILTER (WHERE m.kind='message') AS messages,
+   count(*) FILTER (WHERE m.kind IN ('message','final')) AS messages,
    count(*) FILTER (WHERE m.kind='status') AS statuses
  FROM participants self
  JOIN conversations c ON c.id=self.conversation_id
@@ -91,7 +91,7 @@ WITH summaries AS (
  LEFT JOIN message_recipients r ON r.conversation_id=c.id AND r.project_id=self.project_id
    AND self.joined_at IS NOT NULL AND c.state<>'pending'
  LEFT JOIN messages m ON m.id=r.message_id AND m.sequence>coalesce(cc.acked_sequence,0)
-   AND m.kind IN ('message','status')
+   AND m.kind IN ('message','status','final')
  WHERE self.project_id=:project
  GROUP BY c.id
 )

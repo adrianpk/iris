@@ -41,7 +41,7 @@ func (s *store) completeDelivery(ctx context.Context, params sendParams, input a
 		}
 
 		if outcome.problem == nil {
-			_, err = acknowledgeTx(ctx, tx, input, sender.ID)
+			_, err = s.acknowledgeTx(ctx, tx, input, sender.ID)
 		}
 
 		return err

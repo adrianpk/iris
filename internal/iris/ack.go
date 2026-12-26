@@ -56,7 +56,7 @@ func (s *store) acknowledge(ctx context.Context, params ackParams) (consumerPosi
 			return err
 		}
 
-		position, err = acknowledgeTx(ctx, tx, params, selected.ID)
+		position, err = s.acknowledgeTx(ctx, tx, params, selected.ID)
 
 		return err
 	})
@@ -67,7 +67,27 @@ func (s *store) acknowledge(ctx context.Context, params ackParams) (consumerPosi
 	return position, err
 }
 
-func acknowledgeTx(ctx context.Context, tx *sql.Tx, params ackParams, projectID string) (consumerPosition, error) {
+func (s *store) acknowledgeTx(ctx context.Context, tx *sql.Tx, params ackParams, projectID string) (consumerPosition, error) {
+	position, err := advanceAcknowledgment(ctx, tx, params, projectID)
+	if err != nil {
+		return position, err
+	}
+
+	state, err := s.loadLifecycle(ctx, tx, params.ConversationID)
+	if err != nil {
+		return position, err
+	}
+
+	if err := s.closeAcknowledgedRequest(ctx, tx, &state, position); err != nil {
+		return position, err
+	}
+
+	position.State, position.TerminalReason = state.state, state.reason
+
+	return position, nil
+}
+
+func advanceAcknowledgment(ctx context.Context, tx *sql.Tx, params ackParams, projectID string) (consumerPosition, error) {
 	position, err := loadConsumer(ctx, tx, consumerPosition{ConversationID: params.ConversationID, ProjectID: projectID, ConsumerID: params.ConsumerID})
 	if err != nil {
 		return position, err

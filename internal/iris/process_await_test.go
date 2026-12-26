@@ -232,7 +232,7 @@ func (flow *processHandshake) assertAwaitTerminalStream(t *testing.T) {
 	out, stderr, err := flow.fixture.command(t.Context(), alpha, "await", "--stream", "--timeout", "2s", flow.first.ID)
 	reply := checkAwaitProcess(t, awaitProcessResult{out, stderr, err}, 3)
 	page := awaitPageFromEnvelope(t, reply)
-	if len(stderr) != 0 || page.Outcome != "terminal" || page.State != "closed" || reply.NextAction.Action != "done" {
+	if len(stderr) != 0 || page.Outcome != "terminal" || page.State != "closed" || reply.NextAction.Action != "reopen" {
 		t.Fatalf("stream terminal result=%+v stderr=%s", page, stderr)
 	}
 }

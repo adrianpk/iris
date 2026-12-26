@@ -15,17 +15,21 @@ type inboxAwaiting struct {
 	NextAction     nextAction `json:"next_action"`
 }
 
-// Before request mode, the latest ordinary message identifies the side
-// waiting for a peer reply. Status updates do not answer that message.
+// A request awaits a final answer. In a discussion, the latest ordinary
+// message identifies the side waiting for a reply.
 const awaitingQuery = `
 SELECT c.id, peer.alias, c.state
  FROM participants self
  JOIN conversations c ON c.id=self.conversation_id
  JOIN projects peer ON peer.id=CASE WHEN c.project_low=self.project_id THEN c.project_high ELSE c.project_low END
  JOIN messages last ON last.conversation_id=c.id AND last.sequence=(
-    SELECT max(sequence) FROM messages WHERE conversation_id=c.id AND kind='message')
+    SELECT max(m.sequence) FROM messages m
+    WHERE m.conversation_id=c.id AND
+    ((c.mode='discussion' AND m.kind='message') OR (c.mode='request' AND
+       (m.kind='final' OR (m.kind='message' AND m.sender_project_id=(
+          SELECT sender_project_id FROM messages WHERE conversation_id=c.id AND sequence=1))))))
  LEFT JOIN invitations i ON i.conversation_id=c.id AND c.state='pending'
- WHERE self.project_id=? AND self.joined_at IS NOT NULL AND last.sender_project_id=self.project_id
+ WHERE self.project_id=? AND self.joined_at IS NOT NULL AND last.sender_project_id=self.project_id AND last.kind='message'
  AND (c.state='active' OR (c.state='pending' AND i.expires_at>?))
  ORDER BY c.last_activity_at DESC,c.id DESC LIMIT ?`
 

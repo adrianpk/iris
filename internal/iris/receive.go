@@ -65,7 +65,7 @@ func (s *store) receiveTx(ctx context.Context, tx *sql.Tx, params receiveParams,
 	}
 
 	if !params.Retained && terminalDelivery(state.state) {
-		return receiveOutcome{problem: problem("conversation_inactive", "closed or expired history is unavailable to receive")}, nil
+		return receiveOutcome{problem: inactiveExchange(state, "closed or expired history is unavailable to receive")}, nil
 	}
 
 	position, err := loadConsumer(ctx, tx, consumerPosition{ConversationID: state.id, ProjectID: selected.ID, ConsumerID: params.ConsumerID})
@@ -82,6 +82,8 @@ func (s *store) receiveTx(ctx context.Context, tx *sql.Tx, params receiveParams,
 	if err != nil {
 		return receiveOutcome{}, err
 	}
+
+	page.State, page.TerminalReason = state.state, state.reason
 
 	_, err = tx.ExecContext(ctx, "UPDATE consumer_cursors SET delivered_sequence=? WHERE conversation_id=? AND project_id=? AND consumer_id=?", page.DeliveredSequence, state.id, selected.ID, params.ConsumerID)
 

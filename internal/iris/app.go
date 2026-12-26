@@ -56,7 +56,7 @@ func (app *App) run(ctx context.Context, args []string) error {
 		return err
 	}
 
-	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+	if len(args) == 0 || slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
 		_, err := io.WriteString(app.stdout, rootHelp)
 
 		return err
@@ -74,7 +74,10 @@ func (app *App) run(ctx context.Context, args []string) error {
 		return app.runPrune(ctx, args[1:])
 	}
 
-	if args[0] == "bridge" {
+	switch args[0] {
+	case "reply":
+		return app.runReply(ctx, args[1:])
+	case "bridge":
 		return app.runBridge(ctx, args[1:])
 	}
 

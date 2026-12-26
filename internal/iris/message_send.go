@@ -34,7 +34,7 @@ func prepareSend(params sendParams) (sendParams, error) {
 		params.Kind = "message"
 	}
 
-	if !validID(params.ConversationID) || !validText(params.Body, maxMessageBodyBytes) || (params.Kind != "message" && params.Kind != "status") {
+	if !validID(params.ConversationID) || !validText(params.Body, maxMessageBodyBytes) || !validSendKind(params.Kind) {
 		return params, problem("invalid_request", "send requires a conversation, nonempty UTF-8 body and message/status kind within limits")
 	}
 
@@ -56,7 +56,15 @@ func prepareSend(params sendParams) (sendParams, error) {
 	return params, nil
 }
 
+func validSendKind(kind string) bool {
+	return kind == "message" || kind == "status" || kind == "final"
+}
+
 func (s *store) send(ctx context.Context, params sendParams) (message, error) {
+	if params.Kind == "final" {
+		return message{}, problem("invalid_kind", "use reply --final to send a final answer")
+	}
+
 	params, err := prepareSend(params)
 	if err != nil {
 		return message{}, err
@@ -124,10 +132,10 @@ func (s *store) sendTx(ctx context.Context, tx *sql.Tx, params sendParams, sende
 	}
 
 	if state.state != "active" {
-		return sendOutcome{problem: problem("conversation_inactive", "ordinary messages require an active conversation")}, nil
+		return sendOutcome{problem: inactiveExchange(state, "ordinary messages require an active conversation")}, nil
 	}
 
-	value, err := s.insertParticipantMessage(ctx, tx, creation)
+	value, err := s.commitConversationMessage(ctx, tx, creation)
 
 	return sendOutcome{value: value}, err
 }
@@ -144,4 +152,12 @@ func validateMessageOptions(params sendParams) error {
 	}
 
 	return nil
+}
+
+func (s *store) commitConversationMessage(ctx context.Context, tx *sql.Tx, creation messageCreation) (message, error) {
+	if err := checkRequestSend(ctx, tx, creation.state, creation.sender.ID, creation.params); err != nil {
+		return message{}, err
+	}
+
+	return s.insertParticipantMessage(ctx, tx, creation)
 }

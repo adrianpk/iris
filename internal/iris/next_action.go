@@ -16,7 +16,7 @@ func actionCommand(action, reason string, argv ...string) nextAction {
 }
 
 func (reply response) withNextAction(operation string) response {
-	if !slices.Contains([]string{"call", "join", "send", "reply", "receive", "await", "ack", "close", "inbox"}, operation) {
+	if !actionEnvelope(operation, reply.Error) {
 		return reply
 	}
 
@@ -24,7 +24,7 @@ func (reply response) withNextAction(operation string) response {
 	if reply.OK {
 		action = resultAction(operation, reply.Result)
 	} else {
-		action = actionCommand("none", "Resolve the reported error before continuing.")
+		action = errorAction(reply.Error)
 	}
 
 	reply.NextAction = &action
@@ -32,18 +32,31 @@ func (reply response) withNextAction(operation string) response {
 	return reply
 }
 
-func resultAction(operation string, data json.RawMessage) nextAction {
-	var result struct {
-		ConversationID string `json:"conversation_id"`
-		ProjectID      string `json:"project_id"`
-		State          string `json:"state"`
-		ConsumerID     string `json:"consumer_id"`
-		Outcome        string `json:"outcome"`
-		Messages       []struct {
-			ID string `json:"message_id"`
-		} `json:"messages"`
-		Items []inboxItem `json:"items"`
+func actionEnvelope(operation string, err *serviceError) bool {
+	if err != nil && (err.Code == "no_conversation" || err.Code == "ambiguous_conversation") {
+		return true
 	}
+
+	return slices.Contains([]string{"call", "join", "send", "reply", "receive", "await", "ack", "close", "inbox"}, operation)
+}
+
+type actionResult struct {
+	ConversationID string `json:"conversation_id"`
+	ProjectID      string `json:"project_id"`
+	State          string `json:"state"`
+	ConsumerID     string `json:"consumer_id"`
+	Outcome        string `json:"outcome"`
+	TerminalReason string `json:"terminal_reason"`
+	Acknowledged   bool   `json:"acknowledged"`
+	AckMessageID   string `json:"ack_message_id"`
+	Messages       []struct {
+		ID string `json:"message_id"`
+	} `json:"messages"`
+	Items []inboxItem `json:"items"`
+}
+
+func resultAction(operation string, data json.RawMessage) nextAction {
+	var result actionResult
 
 	if err := json.Unmarshal(data, &result); err != nil {
 		return actionCommand("none", "The response has no usable action.")
@@ -60,19 +73,33 @@ func resultAction(operation string, data json.RawMessage) nextAction {
 		return waitAction(result.State, id, result.ProjectID, result.ConsumerID)
 	case "join":
 		return joinedAction(result.State, id)
-	case "send", "reply", "ack":
-		return waitAction("", id, result.ProjectID, result.ConsumerID)
-	case "receive", "await":
-		if len(result.Messages) != 0 {
-			return messageAction(id, result.ProjectID, result.ConsumerID, result.Messages[0].ID)
+	case "reply":
+		return replyAction(id, result.ProjectID, result.ConsumerID, result.TerminalReason, result.AckMessageID, result.Acknowledged)
+	case "send", "ack":
+		if result.TerminalReason != "" {
+			return terminalAction(result.TerminalReason)
 		}
 
-		return waitAction(result.State, id, result.ProjectID, result.ConsumerID)
+		return waitAction("", id, result.ProjectID, result.ConsumerID)
+	case "receive", "await":
+		return result.deliveryAction()
 	case "inbox":
 		return inboxAction(result.Items)
 	}
 
 	return actionCommand("none", "No action applies.")
+}
+
+func (result actionResult) deliveryAction() nextAction {
+	if len(result.Messages) != 0 {
+		return messageAction(result.ConversationID, result.ProjectID, result.ConsumerID, result.Messages[0].ID)
+	}
+
+	if result.TerminalReason != "" {
+		return terminalAction(result.TerminalReason)
+	}
+
+	return waitAction(result.State, result.ConversationID, result.ProjectID, result.ConsumerID)
 }
 
 func joinedAction(state, id string) nextAction {
@@ -144,4 +171,43 @@ func actionScope(command, project, consumer string) ([]string, bool) {
 	}
 
 	return args, true
+}
+
+func terminalAction(reason string) nextAction {
+	if reason == "answered" {
+		return actionCommand("done", "The requester acknowledged the final answer.")
+	}
+
+	return actionCommand("reopen", "Start a new conversation if the exchange is still needed.")
+}
+
+func errorAction(err *serviceError) nextAction {
+	if err != nil && err.TerminalReason != "" {
+		return terminalAction(err.TerminalReason)
+	}
+
+	if err != nil && err.Code == "no_conversation" {
+		return terminalAction("")
+	}
+
+	return actionCommand("none", "Resolve the reported error before continuing.")
+}
+
+func replyAction(id, project, consumer, reason, target string, acknowledged bool) nextAction {
+	if reason != "" {
+		return terminalAction(reason)
+	}
+
+	if target == "" || acknowledged {
+		return waitAction("", id, project, consumer)
+	}
+
+	action := actionCommand("ack", "The reply was sent. Process and acknowledge the earlier deliveries in order.")
+
+	args, ok := actionScope("receive", project, consumer)
+	if ok && validID(id) {
+		action.Argv = append(args, "--wait", "0", id)
+	}
+
+	return action
 }

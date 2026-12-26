@@ -18,6 +18,8 @@ type receiveParams struct {
 }
 
 type consumerPosition struct {
+	State             string `json:"state,omitempty"`
+	TerminalReason    string `json:"terminal_reason,omitempty"`
 	SchemaVersion     int    `json:"schema_version"`
 	ConversationID    string `json:"conversation_id"`
 	ProjectID         string `json:"project_id"`

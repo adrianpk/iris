@@ -96,7 +96,7 @@ func (s *store) completeBridgeTx(ctx context.Context, tx *sql.Tx, value bridgeRe
 	}
 
 	ack := ackParams{conversationParams: conversationParams{ConversationID: value.ConversationID}, ConsumerID: value.ConsumerID, MessageID: input.ID}
-	if _, err := acknowledgeTx(ctx, tx, ack, value.ProjectID); err != nil {
+	if _, err := s.acknowledgeTx(ctx, tx, ack, value.ProjectID); err != nil {
 		return nil, err
 	}
 
