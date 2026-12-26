@@ -8,7 +8,7 @@ is held while waiting for a socket, model or approval. See
 
 ## Schema and migrations
 
-Storage schema version is 4; wire/result schema version is independently 1.
+Storage schema version is 5; wire/result schema version is independently 1.
 Ordered embedded migrations and their checksums are applied atomically before
 readiness. A newer schema, modified applied checksum or failed migration stops
 startup. Failed upgrades roll back both schema and migration ledger writes.
@@ -63,3 +63,8 @@ retained/eligible history and page allocation. Page size/count/freelist metrics
 cover the service database, not a per-project file-size attribution or an exact
 filesystem/WAL byte count. Logs and raw SQLite inspection are maintenance tools;
 stop the service and all owned connections before offline writes or restoration.
+
+Schema 5 adds conversation modes and terminal reasons. Existing conversations
+become discussions. The migration preserves messages, replies, recipients,
+consumer positions and bridge bindings while extending the message kind
+constraint for final answers.

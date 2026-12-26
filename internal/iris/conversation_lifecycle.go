@@ -9,6 +9,8 @@ import (
 type lifecycleState struct {
 	id           string
 	state        string
+	mode         string
+	reason       string
 	created      int64
 	expires      int64
 	activity     int64
@@ -20,8 +22,8 @@ type lifecycleState struct {
 func (s *store) loadLifecycle(ctx context.Context, tx *sql.Tx, id string) (lifecycleState, error) {
 	value := lifecycleState{id: id}
 
-	err := tx.QueryRowContext(ctx, `SELECT c.state,c.created_at,c.last_activity_at,c.next_sequence,c.message_count,c.body_bytes,coalesce(i.expires_at,c.created_at+?) FROM conversations c LEFT JOIN invitations i ON i.conversation_id=c.id WHERE c.id=?`, s.policy.invitationLifetime().Milliseconds(), id).
-		Scan(&value.state, &value.created, &value.activity, &value.nextSequence, &value.messageCount, &value.bodyBytes, &value.expires)
+	err := tx.QueryRowContext(ctx, `SELECT c.state,c.mode,coalesce(c.terminal_reason,''),c.created_at,c.last_activity_at,c.next_sequence,c.message_count,c.body_bytes,coalesce(i.expires_at,c.created_at+?) FROM conversations c LEFT JOIN invitations i ON i.conversation_id=c.id WHERE c.id=?`, s.policy.invitationLifetime().Milliseconds(), id).
+		Scan(&value.state, &value.mode, &value.reason, &value.created, &value.activity, &value.nextSequence, &value.messageCount, &value.bodyBytes, &value.expires)
 	if errors.Is(err, sql.ErrNoRows) {
 		return value, problem("not_found", "conversation is not retained")
 	}
@@ -41,7 +43,11 @@ func (s *store) expireIfDue(ctx context.Context, tx *sql.Tx, value *lifecycleSta
 }
 
 func (s *store) finishConversation(ctx context.Context, tx *sql.Tx, value *lifecycleState, state string) error {
-	if _, err := tx.ExecContext(ctx, "UPDATE conversations SET state=?,terminal_at=? WHERE id=?", state, s.now().UnixMilli(), value.id); err != nil {
+	return s.finishWithReason(ctx, tx, value, state, state)
+}
+
+func (s *store) finishWithReason(ctx context.Context, tx *sql.Tx, value *lifecycleState, state, reason string) error {
+	if _, err := tx.ExecContext(ctx, "UPDATE conversations SET state=?,terminal_reason=?,terminal_at=? WHERE id=?", state, reason, s.now().UnixMilli(), value.id); err != nil {
 		return err
 	}
 
@@ -53,7 +59,7 @@ func (s *store) finishConversation(ctx context.Context, tx *sql.Tx, value *lifec
 		return err
 	}
 
-	value.state = state
+	value.state, value.reason = state, reason
 
 	return nil
 }

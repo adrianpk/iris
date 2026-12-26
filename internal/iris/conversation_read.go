@@ -11,13 +11,13 @@ func readConversation(ctx context.Context, tx *sql.Tx, id string) (conversation,
 	result := conversation{SchemaVersion: 1, ID: id}
 
 	var (
-		created, activity, expires int64
-		terminal                   sql.NullInt64
+		created, activity int64
+		terminal, expires sql.NullInt64
 	)
 
-	err := tx.QueryRowContext(ctx, `SELECT c.pair_ordinal,c.topic,c.state,c.created_at,c.last_activity_at,c.terminal_at,i.code,i.expires_at
-        FROM conversations c JOIN invitations i ON i.conversation_id=c.id WHERE c.id=?`, id).
-		Scan(&result.Ordinal, &result.Topic, &result.State, &created, &activity, &terminal, &result.InvitationCode, &expires)
+	err := tx.QueryRowContext(ctx, `SELECT c.pair_ordinal,c.topic,c.state,c.mode,coalesce(c.terminal_reason,''),c.created_at,c.last_activity_at,c.terminal_at,coalesce(i.code,''),i.expires_at
+        FROM conversations c LEFT JOIN invitations i ON i.conversation_id=c.id WHERE c.id=?`, id).
+		Scan(&result.Ordinal, &result.Topic, &result.State, &result.Mode, &result.TerminalReason, &created, &activity, &terminal, &result.InvitationCode, &expires)
 	if errors.Is(err, sql.ErrNoRows) {
 		return conversation{}, problem("not_found", "conversation is not retained")
 	}
@@ -26,7 +26,11 @@ func readConversation(ctx context.Context, tx *sql.Tx, id string) (conversation,
 		return conversation{}, err
 	}
 
-	result.CreatedAt, result.LastActivityAt, result.InvitationExpiresAt = milliseconds(created), milliseconds(activity), milliseconds(expires)
+	result.CreatedAt, result.LastActivityAt = milliseconds(created), milliseconds(activity)
+	if expires.Valid {
+		result.InvitationExpiresAt = milliseconds(expires.Int64)
+	}
+
 	if terminal.Valid {
 		at := milliseconds(terminal.Int64)
 		result.TerminalAt = &at

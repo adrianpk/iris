@@ -27,6 +27,8 @@ type historyConversation struct {
 	Ordinal          int64          `json:"ordinal"`
 	Label            string         `json:"label"`
 	Topic            string         `json:"topic"`
+	Mode             string         `json:"mode"`
+	TerminalReason   string         `json:"terminal_reason,omitempty"`
 	State            string         `json:"state"`
 	CreatedAt        time.Time      `json:"created_at"`
 	LastActivityAt   time.Time      `json:"last_activity_at"`
@@ -111,7 +113,7 @@ func readHistoryConversation(ctx context.Context, tx *sql.Tx, id string) (histor
 		terminal          sql.NullInt64
 	)
 
-	err := tx.QueryRowContext(ctx, `SELECT pair_ordinal,topic,state,created_at,last_activity_at,terminal_at,message_count,body_bytes FROM conversations WHERE id=?`, id).Scan(&result.Ordinal, &result.Topic, &result.State, &created, &activity, &terminal, &result.MessageCount, &result.BodyBytes)
+	err := tx.QueryRowContext(ctx, `SELECT pair_ordinal,topic,state,mode,coalesce(terminal_reason,''),created_at,last_activity_at,terminal_at,message_count,body_bytes FROM conversations WHERE id=?`, id).Scan(&result.Ordinal, &result.Topic, &result.State, &result.Mode, &result.TerminalReason, &created, &activity, &terminal, &result.MessageCount, &result.BodyBytes)
 	if err != nil {
 		return result, err
 	}

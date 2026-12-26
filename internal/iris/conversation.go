@@ -38,6 +38,8 @@ type conversation struct {
 	Ordinal             int64         `json:"ordinal"`
 	Label               string        `json:"label"`
 	Topic               string        `json:"topic"`
+	Mode                string        `json:"mode"`
+	TerminalReason      string        `json:"terminal_reason,omitempty"`
 	State               string        `json:"state"`
 	CreatedAt           time.Time     `json:"created_at"`
 	LastActivityAt      time.Time     `json:"last_activity_at"`

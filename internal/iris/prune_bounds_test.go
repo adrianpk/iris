@@ -36,7 +36,7 @@ func seedRetainedRows(t *testing.T, f deliveryFixture, count int) {
 		for index := range count {
 			id := fmt.Sprintf("%032x", index+1)
 
-			_, err := tx.ExecContext(t.Context(), `INSERT INTO conversations (id,project_low,project_high,pair_ordinal,topic,state,created_at,last_activity_at,terminal_at) VALUES (?,?,?,?,'Synthetic retained history','expired',0,0,0)`, id, low, high, index+2)
+			_, err := tx.ExecContext(t.Context(), `INSERT INTO conversations (id,project_low,project_high,pair_ordinal,topic,state,created_at,last_activity_at,terminal_at,terminal_reason) VALUES (?,?,?,?,'Synthetic retained history','expired',0,0,0,'expired')`, id, low, high, index+2)
 			if err != nil {
 				return err
 			}

@@ -19,7 +19,7 @@ func TestPruneStaleConfirmations(t *testing.T) {
 			execPruneMutation(t, f, "UPDATE conversations SET terminal_at=terminal_at-1 WHERE id=?", f.conversation.ID)
 		}},
 		{"newly active", func(t *testing.T, f deliveryFixture, _ *lifecycleClock, _ prunePreview) {
-			execPruneMutation(t, f, "UPDATE conversations SET state='active',terminal_at=NULL WHERE id=?", f.conversation.ID)
+			execPruneMutation(t, f, "UPDATE conversations SET state='active',terminal_at=NULL,terminal_reason=NULL WHERE id=?", f.conversation.ID)
 		}},
 		{"missing candidate", func(t *testing.T, f deliveryFixture, _ *lifecycleClock, _ prunePreview) {
 			execPruneMutation(t, f, "DELETE FROM conversations WHERE id=?", f.conversation.ID)
