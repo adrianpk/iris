@@ -2,6 +2,7 @@ package iris
 
 import (
 	"context"
+	"slices"
 	"sync"
 	"time"
 )
@@ -50,6 +51,23 @@ func (hub *waitHub) remove(waiter *waitSubscription) {
 	defer hub.mu.Unlock()
 
 	delete(hub.waiters, waiter)
+}
+
+func (hub *waitHub) awaitingIDs(project, consumer string) []string {
+	hub.mu.Lock()
+	defer hub.mu.Unlock()
+
+	ids := []string{}
+
+	for waiter := range hub.waiters {
+		if waiter.projectID == project && waiter.consumerID == consumer {
+			ids = append(ids, waiter.conversationID)
+		}
+	}
+
+	slices.Sort(ids)
+
+	return slices.Compact(ids)
 }
 
 func (hub *waitHub) notify(conversationID string) {

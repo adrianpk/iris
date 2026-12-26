@@ -19,18 +19,20 @@ type inboxParams struct {
 }
 
 type inboxSummary struct {
-	SchemaVersion int         `json:"schema_version"`
-	Items         []inboxItem `json:"items"`
-	More          int         `json:"more"`
+	SchemaVersion int             `json:"schema_version"`
+	Items         []inboxItem     `json:"items"`
+	More          int             `json:"more"`
+	Awaiting      []inboxAwaiting `json:"awaiting"`
+	Waiters       []string        `json:"waiters"`
 }
 
 type inboxItem struct {
-	ConversationID string          `json:"conversation_id"`
-	PeerAlias      string          `json:"peer_alias"`
-	Messages       int             `json:"messages"`
-	Statuses       int             `json:"statuses"`
-	Invitation     bool            `json:"invitation"`
-	TerminalState  string          `json:"terminal_state,omitempty"`
+	ConversationID string     `json:"conversation_id"`
+	PeerAlias      string     `json:"peer_alias"`
+	Messages       int        `json:"messages"`
+	Statuses       int        `json:"statuses"`
+	Invitation     bool       `json:"invitation"`
+	TerminalState  string     `json:"terminal_state,omitempty"`
 	NextAction     nextAction `json:"next_action"`
 }
 
@@ -48,7 +50,7 @@ func (s *store) inbox(ctx context.Context, params inboxParams) (inboxSummary, er
 		return inboxSummary{}, err
 	}
 
-	result := inboxSummary{SchemaVersion: 1, Items: []inboxItem{}}
+	result := inboxSummary{SchemaVersion: 1, Items: []inboxItem{}, Awaiting: []inboxAwaiting{}, Waiters: []string{}}
 
 	err = s.write(ctx, func(tx *sql.Tx) error {
 		selected, err := s.selectProjectTx(ctx, tx, plan)
@@ -60,7 +62,11 @@ func (s *store) inbox(ctx context.Context, params inboxParams) (inboxSummary, er
 			return err
 		}
 
-		return s.readInbox(ctx, tx, selected.ID, params.ConsumerID, &result)
+		if err := s.readInbox(ctx, tx, selected.ID, params.ConsumerID, &result); err != nil {
+			return err
+		}
+
+		return s.readAwaiting(ctx, tx, selected.ID, params.ConsumerID, &result)
 	})
 
 	return result, err

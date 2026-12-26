@@ -41,13 +41,22 @@ func (app *App) runHook(ctx context.Context, args []string) {
 	defer cancel()
 
 	summary, _, err := app.requestInbox(query, projectSelection{CWD: input.CWD}, inboxConsumer)
-	if err != nil || len(summary.Items) == 0 {
+	if err != nil {
+		return
+	}
+
+	brief := summary.brief()
+	if input.Event == "Stop" {
+		brief = summary.stopBrief()
+	}
+
+	if brief == "" {
 		return
 	}
 
 	// Hooks intentionally fail open, including when the host closes stdout.
 	//nolint:errcheck // Hook transport failures must be silent.
-	_ = json.NewEncoder(app.stdout).Encode(input.output(summary.brief()))
+	_ = json.NewEncoder(app.stdout).Encode(input.output(brief))
 }
 
 func readHookInput(stdin io.Reader, event string) (hookInput, bool) {

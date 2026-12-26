@@ -1,6 +1,7 @@
 package iris
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -69,6 +70,26 @@ func assertAwaitDoesNotSkipInitial(t *testing.T, f deliveryFixture, alpha awaitP
 	if err != nil || len(page.SystemEvents) != 0 || len(page.Messages) != 1 || page.Messages[0].ID != f.conversation.InitialMessage.ID {
 		t.Fatalf("await skipped initial request to ack a later notice: %+v error=%v", page, err)
 	}
+}
+
+func TestAwaitStopWaiter(t *testing.T) {
+	f := newDeliveryFixture(t)
+	cfg, _ := testService(t, f.store.handle)
+	path := *f.alpha.Path
+	payload := hookTestPayload("codex", "Stop", path, false)
+
+	code, out, stderr := cliDelivery(t, cfg, path, payload, "hook", "codex", "Stop")
+	if code != 0 || len(stderr) != 0 || !strings.Contains(string(out), "run in the background: iris await") {
+		t.Fatalf("Stop exit=%d stdout=%s stderr=%s", code, out, stderr)
+	}
+
+	sub, err := f.store.events.subscribeFor(f.conversation.ID, f.alpha.ID, inboxConsumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertSilentHook(t, cfg, "codex", "Stop", payload)
+	f.store.events.remove(sub)
 }
 
 func TestAwaitUsageErrorAction(t *testing.T) {
