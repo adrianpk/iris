@@ -69,7 +69,11 @@ func readFrame(reader io.Reader, maximum int) ([]byte, error) {
 		return nil, errFrameLimit
 	}
 
-	if len(data) == 0 || data[len(data)-1] != '\n' || bytes.Count(data, []byte{'\n'}) != 1 {
+	if len(data) == 0 || data[len(data)-1] != '\n' {
+		return nil, io.ErrUnexpectedEOF
+	}
+
+	if bytes.Count(data, []byte{'\n'}) != 1 {
 		return nil, fmt.Errorf("expected one newline-terminated JSON frame followed by EOF")
 	}
 

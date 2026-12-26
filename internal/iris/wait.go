@@ -11,11 +11,15 @@ type waitHub struct {
 	waiters map[*waitSubscription]struct{}
 }
 type waitSubscription struct {
-	conversationID, projectID string
-	ready                     chan struct{}
+	conversationID, projectID, consumerID string
+	ready                                 chan struct{}
 }
 
 func (hub *waitHub) subscribe(conversationID, projectID string) (*waitSubscription, error) {
+	return hub.subscribeFor(conversationID, projectID, "")
+}
+
+func (hub *waitHub) subscribeFor(conversationID, projectID, consumerID string) (*waitSubscription, error) {
 	hub.mu.Lock()
 	defer hub.mu.Unlock()
 
@@ -35,7 +39,7 @@ func (hub *waitHub) subscribe(conversationID, projectID string) (*waitSubscripti
 		hub.waiters = map[*waitSubscription]struct{}{}
 	}
 
-	waiter := &waitSubscription{conversationID: conversationID, projectID: projectID, ready: make(chan struct{}, 1)}
+	waiter := &waitSubscription{conversationID: conversationID, projectID: projectID, consumerID: consumerID, ready: make(chan struct{}, 1)}
 	hub.waiters[waiter] = struct{}{}
 
 	return waiter, nil

@@ -132,6 +132,10 @@ func (s *store) handleSend(ctx context.Context, req request) response {
 }
 
 func (s *store) handleDelivery(ctx context.Context, req request) response {
+	if req.Operation == "await" {
+		return typedOperation(ctx, req, s.await)
+	}
+
 	if req.Operation == "receive" {
 		var params receiveParams
 		if err := decodeJSON(req.Params, &params); err != nil {

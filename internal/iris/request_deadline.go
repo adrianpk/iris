@@ -27,6 +27,8 @@ func messageWait(req request) (int, bool) {
 		}
 
 		seconds = params.WaitSeconds
+	case "await":
+		return awaitWait(req)
 	case "bridge.receive":
 		var params bridgeReceiveParams
 		if err := decodeJSON(req.Params, &params); err != nil {
@@ -39,4 +41,13 @@ func messageWait(req request) (int, bool) {
 	}
 
 	return seconds, seconds >= 0 && seconds <= 60
+}
+
+func awaitWait(req request) (int, bool) {
+	var params awaitParams
+	if err := decodeJSON(req.Params, &params); err != nil || params.WaitMillis < 0 || params.WaitMillis > int(maxAwaitPoll.Milliseconds()) {
+		return 0, false
+	}
+
+	return (params.WaitMillis + 999) / 1000, true
 }

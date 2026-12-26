@@ -32,6 +32,10 @@ func (app *App) Run(ctx context.Context, args []string) int {
 		return 0
 	}
 
+	if len(args) > 0 && args[0] == "await" {
+		return app.runAwait(ctx, args[1:])
+	}
+
 	if err := app.run(ctx, args); err != nil {
 		return app.commandError(err, args)
 	}
