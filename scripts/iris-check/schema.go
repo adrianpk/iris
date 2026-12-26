@@ -34,6 +34,7 @@ func probeSchema(ctx context.Context, model string) (resultErr error) {
 
 	db := sql.OpenDB(connector)
 	db.SetMaxOpenConns(1)
+
 	defer func() { resultErr = errors.Join(resultErr, db.Close()) }()
 
 	if _, err := db.ExecContext(ctx, blocks[0][1]); err != nil {
@@ -95,7 +96,7 @@ func checkRejections(ctx context.Context, db *sql.DB) error {
 
 		var constraint *sqlite.Error
 		if !errors.As(err, &constraint) || constraint.Code()&255 != 19 {
-			return fmt.Errorf("expected SQLite constraint rejection for %s, got %v", probe.name, err)
+			return fmt.Errorf("expected SQLite constraint rejection for %s, got %w", probe.name, err)
 		}
 	}
 

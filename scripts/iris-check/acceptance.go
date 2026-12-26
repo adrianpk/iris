@@ -49,6 +49,7 @@ func sourceTests() (map[string]string, error) {
 	}
 
 	cases := make(map[string]string)
+
 	for _, path := range paths {
 		source, err := readText(path)
 		if err != nil {
@@ -81,6 +82,7 @@ func gateSelectors(makefile string) (map[string]*regexp.Regexp, error) {
 	}
 
 	gates := make(map[string]*regexp.Regexp)
+
 	for _, tag := range []string{"integration", "systemd", "bridge"} {
 		selector, err := gateSelector(makefile, tag)
 		if err != nil {
@@ -109,6 +111,7 @@ func gateSelector(makefile, tag string) (*regexp.Regexp, error) {
 
 func checkAcceptanceRows(document string, cases map[string]string, gates map[string]*regexp.Regexp) error {
 	expected := 1
+
 	for line := range strings.SplitSeq(document, "\n") {
 		match := groupRow.FindStringSubmatch(line)
 		if match == nil {
@@ -159,6 +162,7 @@ func checkTestGate(name, declared string, cases map[string]string, gates map[str
 	}
 
 	gate := "make verify"
+
 	if tag != "" {
 		selector := gates[tag]
 		if selector == nil || !selector.MatchString(name) {

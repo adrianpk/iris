@@ -25,6 +25,7 @@ func TestBrokenDocumentationLink(t *testing.T) {
 
 func TestDeliveryIdentityDrift(t *testing.T) {
 	const plan = "| Slice 1 | inbox | feat/inbox | Add inbox | reports/inbox.md | ready |\n| T1.1 | Check inbox | build: check inbox | validation |"
+
 	const tracker = "| Slice 1 | inbox | planned | feat/inbox | Add inbox | none | reports/inbox.md |\n| T1.1 | planned | build: check inbox | none | pending |"
 
 	if err := checkIdentities(plan, tracker); err != nil {
@@ -52,11 +53,13 @@ func TestMissingSchemaConstraint(t *testing.T) {
 
 func TestAcceptanceMappingDrift(t *testing.T) {
 	const first = "| 1. Inbox | Test inbox behavior | `TestInbox` | `make verify` |"
+
 	const second = "| 2. Hooks | Test hook behavior | `TestProcessHooks` | `make test-integration` |"
 
 	document := first + "\n" + second
 	cases := map[string]string{"TestInbox": "", "TestProcessHooks": "integration"}
 	gates := map[string]*regexp.Regexp{"integration": regexp.MustCompile("^TestProcess")}
+
 	if err := checkAcceptanceRows(document, cases, gates); err != nil {
 		t.Fatal(err)
 	}

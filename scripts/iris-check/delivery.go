@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -77,6 +78,7 @@ func checkIdentities(plan, tracker string) error {
 
 func deliveryRows(document string, pattern *regexp.Regexp, width int) (map[string][]string, error) {
 	rows := make(map[string][]string)
+
 	for line := range strings.SplitSeq(document, "\n") {
 		if !pattern.MatchString(line) {
 			continue
@@ -111,7 +113,7 @@ func checkSlices(planned, tracked map[string][]string) error {
 		key := fmt.Sprintf("Slice %d", number)
 		p, t := planned[key], tracked[key]
 
-		if p == nil || p[2] == "" || p[3] == "" || p[4] == "" || p[2] != t[3] || p[3] != t[4] || p[4] != t[6] {
+		if p == nil || p[2] != t[3] || p[3] != t[4] || p[4] != t[6] || slices.Contains(p[2:5], "") {
 			return fmt.Errorf("slice identity mismatch: %s", key)
 		}
 	}

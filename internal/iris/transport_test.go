@@ -289,7 +289,10 @@ func TestServiceConnectionLimit(t *testing.T) {
 	stop()
 
 	select {
-	case <-done:
+	case err := <-done:
+		if !hasCode(err, "cancelled") && !hasCode(err, "storage_unavailable") {
+			t.Fatalf("stopped request returned %v", err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("owned request did not stop")
 	}
