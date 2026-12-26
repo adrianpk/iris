@@ -72,6 +72,11 @@ available for redelivery, so consumers must handle retries safely. Send also
 accepts file or stdin input. The [delivery reference](docs/reference/delivery.md)
 describes ordering, idempotency, cursors, and message limits.
 
+For a bounded agent wait that continues through invitation acceptance, use
+`iris await --timeout 2m --json CONVERSATION_ID`. Follow the generated next
+action and acknowledge processed messages in order. See the
+[agent protocol](docs/reference/agent-protocol.md) for exit states and streaming.
+
 ## Retrieve and export
 
 Find and inspect conversations from a participating project:

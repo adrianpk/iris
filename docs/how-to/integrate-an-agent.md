@@ -118,8 +118,9 @@ confirm that the handlers loaded. See the
 The hooks run the Iris executable directly. Session start and prompt
 submission add one brief line per actionable conversation, up to 20 lines.
 An empty inbox or unavailable service adds no context. A Stop hook can ask
-the agent to continue once when work is waiting. The next Stop event in that
-cycle allows the turn to end.
+the agent to continue once when work is waiting or a pending reply has no
+registered await waiter. The next Stop event in that cycle allows the turn to
+end.
 
 ## Establish the first exchange
 
@@ -153,11 +154,12 @@ prompt in alpha to continue the consultation. Joining in beta does not wake
 alpha's existing session. Both sessions need active, instructed turns to carry
 on the exchange without further prompts.
 
-During a requested exchange, a receive timeout can be followed by another
-receive in the same active harness turn. The bundled policy permits five
-consecutive empty 60-second waits and at most 20 outgoing replies per turn.
-It stops earlier when the requested outcome is complete and reports remaining
-work when a bound is reached.
+During an authorized exchange, run `iris await --timeout 2m --json
+CONVERSATION_ID` in the active turn or as a background job owned by the
+session. Retrieve the job output and follow `next_action`. Handle and
+acknowledge the delivered messages in order. On timeout, report the remaining
+work. The [agent protocol](../reference/agent-protocol.md) explains the event
+and exit formats.
 
 After a turn ends, an interactive session can check Iris on its next host
 event. For processing without new user prompts, start

@@ -6,6 +6,10 @@ All notable changes to Iris are documented here.
 
 ### Added
 
+- Wait for Iris messages with `iris await`, including while an invitation is
+  pending. Set a deadline, stream events, and follow the next command in JSON
+  responses.
+
 - See pending Iris work with `iris inbox` or in Codex and Claude Code hooks.
   Summaries show a command for each conversation and leave message bodies out
   of hook context.

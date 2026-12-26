@@ -5,7 +5,8 @@ positional operands. Root and command help work without configuration, runtime
 roots or a service. Human output is default. Commands that accept `--json`
 write one versioned success envelope to stdout; failures leave stdout empty and
 write an error to stderr. Usage exits 2, operating failures 1 and interrupted
-client calls 130.
+client calls 130. [Agent protocol](agent-protocol.md) explains the next-action
+envelope, await dispositions and streaming output.
 
 `dump --format json` emits the semantic transcript object directly;
 `dump --json` emits its success envelope. Text dumps are complete readable
@@ -23,6 +24,7 @@ transcripts. See [history](history.md) for both forms.
 | `close ID` | Idempotent terminal transition; optional `--project`. |
 | `send ID` | Body input as for call; optional `--project`, `--to`, `--kind`, `--reply-to`, `--correlation-id`, `--idempotency-key`. |
 | `receive ID` | `--project`, `--consumer`, `--wait`, `--limit`, `--cursor`, `--retained`; reading leaves acknowledgments unchanged. |
+| `await ID` | `--timeout`, `--consumer`, `--project`, `--json`, `--stream`; waits for messages, closure or a real deadline. |
 | `inbox` | Actionable items for `--project` and `--consumer`; output with `--brief` or `--json`. |
 | `hook HOST EVENT` | Read event JSON from stdin and surface the inbox to Codex or Claude Code. |
 | `ack ID` | Required `--message-id`, optional `--project` and `--consumer`; ordered processing acknowledgment. |
@@ -48,7 +50,7 @@ that issued them. `show` and `dump` cannot guess an ordinal without a pair.
 
 The private operation groups are `projects.register`, `projects.list`,
 `projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `receive`,
-`ack`, `inbox`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
+`ack`, `await`, `inbox`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
 `dump.close`, `prune.preview` and `prune.confirm`. Bridge owner RPCs are an
 internal authority boundary: `bridge.claim`, `bridge.status`, `bridge.stop`,
 `bridge.renew`, `bridge.checkpoint`, `bridge.receive`, `bridge.record`,
@@ -86,5 +88,5 @@ or expired conversations.
 event's working directory. Start and prompt responses use
 `hookSpecificOutput.additionalContext`. Stop returns `decision: block` with
 the brief lines as the reason only when the event sets `stop_hook_active` to
-false and there is work. Empty, guarded and failed checks exit 0 with no
-output. See the [installation procedure](../how-to/integrate-an-agent.md).
+false and there is work or a conversation awaiting a reply without a registered
+waiter. Empty, guarded and failed checks exit 0 with no output. See the [installation procedure](../how-to/integrate-an-agent.md).

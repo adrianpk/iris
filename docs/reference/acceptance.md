@@ -20,6 +20,9 @@ boundaries; they fail rather than skip missing prerequisites.
 | 10. Security | Invalid/oversized input, scope/ownership, peer injection, denied approval and private modes. | `TestSecurityPeerInput`, `TestSecurityBridgeScope`, `TestSecurityRecoveryFrames`, `TestBridgeDeclinedRecovery`, `TestSystemdOperation` | `make verify`, `make test-systemd` |
 | 11. Inbox | Empty and unregistered scopes are silent, daemon failure uses stderr, and summaries are bounded, body-free and scoped by acknowledgment. | `TestInboxBound`, `TestProcessInbox` | `make verify`, `make test-integration` |
 | 12. Host hooks | Both host event formats surface inbox lines only when actionable and honor the Stop continuation guard. | `TestHookHostEvents`, `TestHookSilent` | `make verify` |
+| 13. Await and retry | Pending waits survive join and reconnect after a daemon restart; bounds, expiry, authorization and ordered acknowledgment hold. | `TestAwaitPendingExpiration`, `TestAwaitLeadingSystemOnly`, `TestProcessAwaitRestart`, `TestProcessAwaitTimeoutAndStream` | `make verify`, `make test-integration` |
+| 14. Stream and waiter visibility | The stream emits one record per message and timeout, and a Stop reminder is suppressed by an active waiter. | `TestAwaitStopWaiter`, `TestProcessAwaitTimeoutAndStream` | `make verify`, `make test-integration` |
+| 15. Next actions | Success and error actions identify the next step without passing peer text as an argument. | `TestNextActionContracts`, `TestAwaitUsageErrorAction` | `make verify` |
 
 `make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning

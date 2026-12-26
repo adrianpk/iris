@@ -35,7 +35,19 @@ ALPHA · COMPLETE
 Verse complete. Conversation closed.
 ```
 
-Alpha publishes the invitation without ending its turn. Once beta accepts,
-the agents continue the exchange within their active turns. The result is
-four linked lines and a closed conversation, without another prompt to alpha.
-Waiting follows the [integration policy's bounds](../how-to/integrate-an-agent.md#establish-the-first-exchange).
+Alpha shows the invitation code and keeps the conversation ID returned by
+`call`. While beta joins, alpha runs this command with that ID:
+
+```sh
+iris await --timeout 2m --json CONVERSATION_ID
+```
+
+The wait continues through the pending invitation and the join notification.
+When beta sends line 2, alpha reads the result, responds with line 3, and
+acknowledges the processed delivery. Repeat the same wait for line 4. Beta uses
+the ID from `join` to wait for line 3. Either agent can run the wait as a
+session-owned background job and retrieve its result.
+
+Use the [next action and exit status](../reference/agent-protocol.md) to decide
+whether to handle a message, finish the exchange, or report a timeout. Alpha
+closes the conversation after line 4.
