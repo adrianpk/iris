@@ -1,0 +1,92 @@
+# Iris Agent Ergonomics Tracker
+
+Status: approved
+
+Approved: maintainer, 2026-12-26; execute this delivery set with Looper; Codex may run the controller and workers.
+
+Delivery set: `iris-ergonomics`
+
+Plan: [Iris agent ergonomics plan](../plan/iris-ergonomics.md)
+
+Spec: [Iris agent ergonomics specification](../spec/iris-ergonomics.md)
+
+Model: [Iris data model](../spec/iris-model.md)
+
+Base branch: `dev`
+
+Active slice: none; Slice 1 starts when Looper preflight passes.
+
+Active tasks: none.
+
+Execution gate: authorized by the maintainer on 2026-12-26 for Looper
+execution. Startup requires the committed and pushed artifacts and a passing
+preflight.
+
+Progress: 0 of 5 slices delivered; 0 of 20 tasks completed.
+
+## Entry conditions
+
+| Condition | State | Evidence or next action |
+| --- | --- | --- |
+| Baseline delivered | satisfied | `iris-v1` completed; `dev` at `d753ee3`. |
+| Spec drafted | satisfied | Draft spec with AC1 to AC19, proposals P1 to P8 and open decisions OD1 and OD2. |
+| Spec accepted | satisfied | Maintainer accepted the spec, including P1 to P8, on 2026-12-26. |
+| Plan and tracker drafted | satisfied | Five slices, 20 tasks, five linked tickets. |
+| Plan approved for Looper execution | satisfied | Maintainer approved on 2026-12-26; Codex may run the controller (MD1). |
+| Artifacts committed and pushed to `origin/dev` | pending | Planning commit on `dev`, then push. |
+| Live acceptance environment for AC18 | pending | Authenticated Codex and Claude Code CLIs available at Slice 5. |
+
+## Slice status
+
+| Slice | Short Name | Status | Branch | Expected PR title | PR | Report |
+| --- | --- | --- | --- | --- | --- | --- |
+| Slice 1 | inbox and hooks | planned | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | none | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
+| Slice 2 | await and next action | planned | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | none | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
+| Slice 3 | alias addressing and requests | planned | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | none | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
+| Slice 4 | watch and notifications | planned | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
+| Slice 5 | multiplexer and owner input | planned | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
+
+## Slice 1 Tasks
+
+| Task | Status | Expected Commit | Commit | Validation |
+| --- | --- | --- | --- | --- |
+| T1.1 | planned | `build(checks): port Iris contract checks to Go` | none | not run |
+| T1.2 | planned | `feat(inbox): summarize actionable Iris items` | none | not run |
+| T1.3 | planned | `feat(integrations): surface Iris inbox through host hooks` | none | not run |
+| T1.4 | planned | `docs(integration): document hook-based inbox discovery` | none | not run |
+
+## Slice 2 Tasks
+
+| Task | Status | Expected Commit | Commit | Validation |
+| --- | --- | --- | --- | --- |
+| T2.1 | planned | `feat(protocol): report the next Iris step` | none | not run |
+| T2.2 | planned | `feat(await): wait for actionable Iris events` | none | not run |
+| T2.3 | planned | `feat(await): stream Iris events for agent hosts` | none | not run |
+| T2.4 | planned | `docs(protocol): document await and next actions` | none | not run |
+
+## Slice 3 Tasks
+
+| Task | Status | Expected Commit | Commit | Validation |
+| --- | --- | --- | --- | --- |
+| T3.1 | planned | `feat(store): migrate Iris conversations to exchange modes` | none | not run |
+| T3.2 | planned | `feat(conversations): address Iris peers by alias` | none | not run |
+| T3.3 | planned | `feat(conversations): complete Iris requests with final answers` | none | not run |
+| T3.4 | planned | `docs(guide): rewrite Iris workflows around aliases and requests` | none | not run |
+
+## Slice 4 Tasks
+
+| Task | Status | Expected Commit | Commit | Validation |
+| --- | --- | --- | --- | --- |
+| T4.1 | planned | `feat(history): follow Iris conversations live` | none | not run |
+| T4.2 | planned | `feat(history): render Iris transcripts as chat` | none | not run |
+| T4.3 | planned | `feat(notify): announce Iris deliveries on the desktop` | none | not run |
+| T4.4 | planned | `docs(watch): document watching and notifications` | none | not run |
+
+## Slice 5 Tasks
+
+| Task | Status | Expected Commit | Commit | Validation |
+| --- | --- | --- | --- | --- |
+| T5.1 | planned | `docs(multiplexer): verify the herdr adapter contract` | none | not run |
+| T5.2 | planned | `feat(multiplexer): wake agent panes through herdr` | none | not run |
+| T5.3 | planned | `feat(owner): let the owner post and watch automatically` | none | not run |
+| T5.4 | planned | `test(acceptance): verify an unattended agent request exchange` | none | not run |
