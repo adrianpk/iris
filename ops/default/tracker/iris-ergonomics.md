@@ -14,15 +14,15 @@ Model: [Iris data model](../spec/iris-model.md)
 
 Base branch: `dev`
 
-Active slice: Slice 3, in-progress; alias addressing and requests.
+Active slice: Slice 4, in-progress; watch and notifications.
 
-Active tasks: T3.1 through T3.4.
+Active tasks: T4.1 through T4.4.
 
 Execution gate: authorized by the maintainer on 2026-12-26 for Looper
 execution. Startup requires the committed and pushed artifacts and a passing
 preflight.
 
-Progress: 2 of 5 slices delivered; 8 of 20 tasks completed.
+Progress: 3 of 5 slices delivered; 12 of 20 tasks completed.
 
 ## Entry conditions
 
@@ -42,8 +42,8 @@ Progress: 2 of 5 slices delivered; 8 of 20 tasks completed.
 | --- | --- | --- | --- | --- | --- | --- |
 | Slice 1 | inbox and hooks | delivered | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | `#11` | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
 | Slice 2 | await and next action | delivered | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | `#12` | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
-| Slice 3 | alias addressing and requests | in-progress | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | none | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
-| Slice 4 | watch and notifications | planned | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
+| Slice 3 | alias addressing and requests | delivered | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | `#13` | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
+| Slice 4 | watch and notifications | in-progress | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
 | Slice 5 | multiplexer and owner input | planned | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
 
 ## Slice 1 Tasks
@@ -68,19 +68,19 @@ Progress: 2 of 5 slices delivered; 8 of 20 tasks completed.
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T3.1 | in-progress | `feat(store): migrate Iris conversations to exchange modes` | none | not run |
-| T3.2 | in-progress | `feat(conversations): address Iris peers by alias` | none | not run |
-| T3.3 | in-progress | `feat(conversations): complete Iris requests with final answers` | none | not run |
-| T3.4 | in-progress | `docs(guide): rewrite Iris workflows around aliases and requests` | none | not run |
+| T3.1 | completed | `feat(store): migrate Iris conversations to exchange modes` | `3795f0e4f7f5` | Passed on merged PR `#13` head. |
+| T3.2 | completed | `feat(conversations): address Iris peers by alias` | `560789f8df9c` | Passed on merged PR `#13` head. |
+| T3.3 | completed | `feat(conversations): complete Iris requests with final answers` | `54501a8cdc29` | Passed on merged PR `#13` head. |
+| T3.4 | completed | `docs(guide): rewrite Iris workflows around aliases and requests` | `1b53c028649e` | Passed on merged PR `#13` head. |
 
 ## Slice 4 Tasks
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T4.1 | planned | `feat(history): follow Iris conversations live` | none | not run |
-| T4.2 | planned | `feat(history): render Iris transcripts as chat` | none | not run |
-| T4.3 | planned | `feat(notify): announce Iris deliveries on the desktop` | none | not run |
-| T4.4 | planned | `docs(watch): document watching and notifications` | none | not run |
+| T4.1 | in-progress | `feat(history): follow Iris conversations live` | none | not run |
+| T4.2 | in-progress | `feat(history): render Iris transcripts as chat` | none | not run |
+| T4.3 | in-progress | `feat(notify): announce Iris deliveries on the desktop` | none | not run |
+| T4.4 | in-progress | `docs(watch): document watching and notifications` | none | not run |
 
 ## Slice 5 Tasks
 

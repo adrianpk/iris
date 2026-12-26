@@ -26,7 +26,7 @@ Base branch: `dev`
 
 Executor: Looper; Codex may run the controller and workers (spec MD1).
 
-Active slice: Slice 3, in-progress; alias addressing and requests.
+Active slice: Slice 4, in-progress; watch and notifications.
 
 ## Objective
 

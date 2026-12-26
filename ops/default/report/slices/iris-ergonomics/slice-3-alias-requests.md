@@ -1,6 +1,6 @@
 # Slice 3: Alias Addressing and Requests
 
-Status: reviewing
+Status: delivered
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -60,6 +60,9 @@ Ordered acknowledgment applies across consumers, including bridge workers.
 - [Acceptance coverage](../../../../../docs/reference/acceptance.md)
 
 ## Validation
+
+All seven checks passed through Looper at clean PR head
+`24e04e350ac5db66c90adee67ca792d83354c285`, merged into `dev` through PR #13.
 
 - `make verify`
 - `make docs-check`
