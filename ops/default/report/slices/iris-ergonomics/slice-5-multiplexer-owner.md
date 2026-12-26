@@ -88,6 +88,9 @@ observed one request with three messages and verified `state=closed` and
 `terminal_reason=answered`. The real desktop notifier succeeded once. The
 owner supplied no conversation ID, invitation code, or intermediate input.
 
+The controller's [full gate](../../../tracker/iris-ergonomics.md#full-gate)
+passed on integrated candidate `979e07f3b747fd1527c942afc97ddc959210a49d`, which includes all five slices.
+
 ## Risks and Follow-ups
 
 The opt-in wake prompt can append to and submit an existing pane draft.

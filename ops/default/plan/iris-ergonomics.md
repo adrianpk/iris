@@ -1,6 +1,6 @@
 # Iris Agent Ergonomics Plan
 
-Status: approved
+Status: Completed
 
 Approved: maintainer, 2026-12-26; execute this delivery set with Looper; Codex may run the controller and workers.
 
@@ -26,8 +26,8 @@ Base branch: `dev`
 
 Executor: Looper; Codex may run the controller and workers (spec MD1).
 
-Active slice: none. All five slices are integrated. The controller's full
-gate and delivery closure are pending.
+Active slice: none. All five slices are delivered and integrated. All 20
+tasks, the full gate and documentation closure are complete.
 
 ## Objective
 
@@ -200,3 +200,13 @@ herdr it completes with one desktop notification as the only owner signal.
 - Porting `scripts/install.py` and `scripts/test-install.py` to Go (MD4) is
   outside this set. The maintainer deferred it to a separate
   [ticket](../ticket/open/20261226165847-iris-go-installer.md).
+
+## Completion
+
+All five canonical slice PRs (#11 through #15) merged into `dev`. The
+controller ran the approved full gate on immutable candidate `979e07f3b747fd1527c942afc97ddc959210a49d`:
+
+- `make verify && make docs-check && make test-integration && make test-systemd && make test-bridge && git diff --check`
+
+The [tracker](../tracker/iris-ergonomics.md#full-gate) records the result.
+The subsequent closure commit contains only approved documentation changes.

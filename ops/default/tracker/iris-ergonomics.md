@@ -1,6 +1,6 @@
 # Iris Agent Ergonomics Tracker
 
-Status: approved
+Status: Completed
 
 Approved: maintainer, 2026-12-26; execute this delivery set with Looper; Codex may run the controller and workers.
 
@@ -16,7 +16,7 @@ Base branch: `dev`
 
 Active slice: none; all five slice implementations are integrated.
 
-Active tasks: none; the controller's full gate and delivery closure are pending.
+Active tasks: none; the controller's full gate and documentation closure are complete.
 
 Execution gate: authorized by the maintainer on 2026-12-26 for Looper
 execution. Startup requires the committed and pushed artifacts and a passing
@@ -95,5 +95,5 @@ Progress: 5 of 5 slices delivered; 20 of 20 tasks completed.
 
 | Check | State | Evidence or next action |
 | --- | --- | --- |
-| Full-gate prerequisites | prepared | Required tools, authenticated Codex, a reachable user manager, a writable runtime unit directory and a private Unix socket round trip verified. |
-| Integrated delivery gate | pending | The controller runs the approved full gate on the clean, pushed candidate and records its result. |
+| Full-gate prerequisites | satisfied | The unchanged gate ran with the verified tools, authenticated Codex and isolated user-systemd fixtures. No Iris acceptance units remain loaded. |
+| Integrated delivery gate | passed | The controller ran `make verify && make docs-check && make test-integration && make test-systemd && make test-bridge && git diff --check` on immutable candidate `979e07f3b747fd1527c942afc97ddc959210a49d`. Process integration passed in 21.748 seconds, user-systemd in 4.700 seconds and the live Codex bridge exchange and recovery in 43.159 seconds. The subsequent commit records documentation closure. |
