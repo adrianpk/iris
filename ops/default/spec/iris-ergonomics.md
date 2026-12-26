@@ -396,7 +396,10 @@ recorded as additional evidence when herdr is available.
   agent identity, and for typing into a pane, is unverified. Slice 5 starts by
   verifying it. If herdr cannot report agent panes or pending input, AC15 is
   narrowed with maintainer agreement before the adapter is implemented.
-- OD2. Whether the daemon itself (under user systemd) or a separate user-session
-  helper runs notifications and multiplexer actions depends on access to the
-  session bus and multiplexer socket. Slice 4 settles the notification process;
-  slice 5 follows it.
+- OD2 (notifications, settled in Slice 4). The daemon runs `notify-send` as a
+  bounded child under the same user. The installed user unit permits Unix
+  sockets, and the user manager can reach the desktop notification service
+  through its session bus. Manual startup uses the caller's session bus
+  environment. Delivery proceeds if the notifier or desktop bus is unavailable.
+  The notification path runs under the existing user unit. Slice 5
+  verifies multiplexer access under OD1.

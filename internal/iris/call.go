@@ -162,6 +162,8 @@ func (s *store) callConversationTx(ctx context.Context, tx *sql.Tx, plan callPla
 		return "", err
 	}
 
+	s.recordDesktopNotice(ctx, tx, id, "message", initiator.ID)
+
 	_, err = tx.ExecContext(ctx, "INSERT INTO call_requests VALUES (?,?,?,?,?)", initiator.ID, plan.params.RequestKey, plan.digest, id, creation.now)
 
 	return id, err

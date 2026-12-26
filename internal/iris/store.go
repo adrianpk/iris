@@ -13,6 +13,7 @@ import (
 )
 
 type store struct {
+	desktop         *desktopNotifier
 	db              *sql.DB
 	now             func() time.Time
 	makeCode        func() (string, error)
@@ -94,9 +95,19 @@ func (s *store) write(ctx context.Context, apply func(*sql.Tx) error) (resultErr
 		}
 	}()
 
-	if err := apply(tx); err != nil {
+	err = apply(tx)
+
+	notices := s.desktop.take(tx)
+
+	if err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+
+	s.desktop.dispatch(notices)
+
+	return nil
 }

@@ -79,6 +79,9 @@ func serveConfigured(ctx context.Context, cfg config) (resultErr error) {
 
 	defer func() { resultErr = errors.Join(resultErr, s.close()) }()
 
+	s.desktop = startDesktopNotifier(ctx, cfg.settings.Notifications.Desktop)
+	defer s.desktop.close()
+
 	if err := s.reconcile(ctx); err != nil {
 		return storageFailure(err)
 	}

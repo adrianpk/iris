@@ -95,6 +95,8 @@ func (s *store) insertParticipantMessage(ctx context.Context, tx *sql.Tx, value 
 		return message{}, err
 	}
 
+	s.recordDesktopNotice(ctx, tx, value.state.id, value.params.Kind, value.sender.ID)
+
 	return readMessage(ctx, tx, id)
 }
 

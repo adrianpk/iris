@@ -59,6 +59,8 @@ func (s *store) finishWithReason(ctx context.Context, tx *sql.Tx, value *lifecyc
 		return err
 	}
 
+	s.recordDesktopNotice(ctx, tx, value.id, state, "")
+
 	value.state, value.reason = state, reason
 
 	return nil

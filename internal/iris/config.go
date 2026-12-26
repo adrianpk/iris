@@ -20,10 +20,11 @@ type config struct {
 }
 
 type settings struct {
-	Lifecycle             lifecyclePolicy `json:"lifecycle"`
-	SchemaVersion         int             `json:"schema_version"`
-	MaxConnections        int             `json:"max_connections"`
-	RequestTimeoutSeconds int             `json:"request_timeout_seconds"`
+	Notifications         notificationSettings `json:"notifications"`
+	Lifecycle             lifecyclePolicy      `json:"lifecycle"`
+	SchemaVersion         int                  `json:"schema_version"`
+	MaxConnections        int                  `json:"max_connections"`
+	RequestTimeoutSeconds int                  `json:"request_timeout_seconds"`
 }
 
 type environment struct {
