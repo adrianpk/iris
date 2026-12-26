@@ -1,6 +1,6 @@
 # Slice 5: Multiplexer and Owner Input
 
-Status: drafting
+Status: reviewing
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -9,14 +9,18 @@ PR: pending
 
 ## Purpose
 
-Verify the installed Herdr interface for safe automatic pane input and
-watch tabs before implementing the multiplexer adapter and owner input.
+Let the owner follow and participate in Iris conversations, and give idle agent
+panes an optional reminder to check their inbox.
 
 ## Delivered Behavior
 
-T5.1 verified pane and agent discovery, literal text insertion, and named
-tab creation in an isolated Herdr session. The required pending-input
-guard remains unresolved.
+Herdr 0.9.5 leaves pane input alone by default because it cannot verify an
+empty draft. The explicit `multiplexer.wake = "always"` setting submits a fixed
+inbox reminder to an idle agent in the addressed registered project, at most
+once per conversation and recipient project per 30 seconds. Separately,
+`watch.auto_open` opens one unfocused tab named for the pair and its watch
+pane exits when the exchange ends. `iris say` sends a labeled owner message to
+both participants through ordinary durable delivery.
 
 ## Implementation Notes
 
@@ -39,25 +43,50 @@ pane.
 
 ## Contracts Added or Changed
 
-The approved acceptance criteria and OD1 remain in force. Adapter typing
-requires maintainer agreement before any narrowing of AC15.
+On 2026-12-26 the maintainer settled OD1 for the retained Slice 5 proposal at
+`d5e4372296a7638b3bb710fbbb325f3af64112fd`. P3, §5.6 and AC15 describe the
+safe default and explicit wake opt-in. The fake Herdr process tests exercise
+the production adapter for both settings and run the actual watch command
+through closure. The no-Herdr fixture requests both options and still receives
+desktop notifications.
+
+Schema 6 permits kind `owner` with sender label `owner` and keeps the invoking
+project as the membership scope. Both participants receive and acknowledge it.
+`send` and `reply` reject creating this kind. The label records provenance
+inside the same-user trust boundary.
 
 ## Files of Interest
 
 - [OD1 and multiplexer behavior](../../../spec/iris-ergonomics.md)
+- [Wake-up layers](../../../../../../docs/explanation/wake-up-layers.md)
+- [Runtime configuration](../../../../../../docs/reference/runtime.md)
+- [Trust and authority](../../../../../../docs/reference/trust.md)
 - [Slice 5 ticket](../../../ticket/ready/20261226165018-iris-multiplexer-owner.md)
 
 ## Validation
 
-- Herdr 0.9.5 bundled schema and bounded named-session probe.
-- `make docs-check`
-- `make contracts-check`
-- `git diff --check`
+- Pass: `make verify`
+- Pass: `make docs-check`
+- Pass: `make test-integration`
+- Pass: `go test -tags integration ./internal/iris -run '^Test(ProcessHerdr|ProcessSay|ProcessDesktopNotifications$)' -count=1`
+- Pass: `git diff --check`
+
+The live AC18 check used Codex 0.178.0 and Claude Code 2.1.337, each in a
+separate plain PTY created by `script -qefc './run-agent' /dev/null`. An
+owned local daemon used private temporary XDG roots, desktop notifications
+enabled and multiplexer wake off. Each session used the fixture build of Iris
+and knew only its own working directory and its peer's alias.
+
+Codex started the request with `iris call --to beta` and waited with
+`iris await --with beta`. Claude Code discovered the request using the inbox
+and replied with `iris reply --to alpha --final`. Codex used the action
+returned by Iris to acknowledge the answer. Both CLIs exited 0. The fixture
+observed one request with three messages and verified `state=closed` and
+`terminal_reason=answered`. The real desktop notifier succeeded once. The
+owner supplied no conversation ID, invitation code, or intermediate input.
 
 ## Risks and Follow-ups
 
-The installed interface cannot distinguish an idle agent with an empty composer
-from one with an owner draft. The maintainer decision is whether to require a
-Herdr interface with an empty-draft guard or narrow AC15 so Iris skips automatic
-pane input when that guard is unavailable. Desktop and hook discovery can carry
-those cases. T5.2 through T5.4 remain pending.
+The opt-in wake prompt can append to and submit an existing pane draft.
+Herdr 0.9.5 has no empty-draft guard. The default skips this input, while the
+desktop, watch and hook layers retain their own settings.

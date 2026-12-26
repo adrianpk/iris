@@ -18,6 +18,12 @@ project/membership. Inspection/export never supplies old history automatically.
 A new conversation creates a fresh binding and Codex thread; only that binding's
 own persisted thread can resume.
 
+`iris say` labels a message `owner` for both participants under the same-user
+trust model. The label records how it was posted. It neither authenticates a
+separate human identity nor grants tool use, an approval, or authority to
+act on the message. Give approvals in the relevant agent session under that
+session's existing policy.
+
 The daemon performs storage, delivery and lifecycle work. An explicitly started
 bridge is a separate foreground process and starts Codex lazily. Default workers
 use a read-only sandbox and deny approvals. Workspace writes and once-only

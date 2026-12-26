@@ -109,8 +109,10 @@ iris dump --format json CONVERSATION_ID > transcript.json
 
 Follow an exchange live with the watch command printed by `iris call`.
 Use `iris dump --format chat CONVERSATION_ID` for the same readable message
-blocks in a saved transcript. [Desktop notifications](docs/how-to/desktop-notifications.md)
-can announce work when a terminal is idle.
+blocks in a saved transcript. From a participating project, post a message
+to both sides with `iris say --with beta --message "Use the short form."`.
+[Wake-up layers](docs/explanation/wake-up-layers.md) explains desktop
+notifications, host hooks and optional Herdr tabs and wake prompts.
 
 Historical labels remain readable after project aliases or paths change.
 Human output is the default; commands support `--json` for machine use.

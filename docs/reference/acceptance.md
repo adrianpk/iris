@@ -28,6 +28,8 @@ boundaries; they fail rather than skip missing prerequisites.
 | 18. Compatibility | A v1 store upgrades without losing replies, cursors, bridge references or terminal history. The primary User Guide runs against the actual binary. | `TestExchangeMigrationFromV1`, `TestProcessUserGuide`, `TestProcessHandshake` | `make verify`, `make test-integration` |
 | 19. Watch and chat | Follow bounded history and live messages without changing processing or activity. Terminal controls are escaped and single-conversation watch exits on closure. | `TestWatchSnapshotAndScopes`, `TestWatchPagedHistory`, `TestChatTranscriptControls`, `TestProcessWatchChat` | `make verify`, `make test-integration` |
 | 20. Desktop notifications | Committed notices are coalesced, failures stay outside delivery, and disabled settings run no notifier. | `TestDesktopNoticesCommitOnly`, `TestDesktopCoalescingWindow`, `TestMissingDesktopNotifier`, `TestProcessDesktopNotifications`, `TestProcessDesktopNotificationsDisabled` | `make verify`, `make test-integration` |
+| 21. Multiplexer and watch | Safe wake skips unknown drafts, explicit opt-in prompts the addressed idle agent with per-conversation rate limiting, desktop notification works without Herdr, and one watch tab exits at closure. | `TestProcessHerdrSafe`, `TestProcessHerdrAlways`, `TestProcessDesktopNotifications` | `make test-integration` |
+| 22. Owner messages | Both participants receive labeled owner messages and can discover them in the inbox. Ordinary send and reply cannot create them. | `TestReplyRejectsOwnerKind`, `TestProcessSay` | `make verify`, `make test-integration` |
 
 `make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning
@@ -56,3 +58,7 @@ No ordinary user data, pre-existing provider thread or installed service unit is
 used as fixture state. Only owned processes/units are stopped after checks.
 Provider authentication, installed schema and available capacity are prerequisites.
 No credentials or transcript contents belong in a validation report.
+
+The [Slice 5 report](../../ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md)
+records the separate live request exchange between Codex and Claude Code in
+plain terminals.
