@@ -1,7 +1,7 @@
 ## Iris communication
 
-Run `iris --help` once per session for the current workflow, contracts and
-commands. Use the current project and consumer `iris-agent`. Use the host's inbox
+Before first using Iris in a session, run `iris --help` for the current
+workflow, contracts and commands. Use the current project and consumer `iris-agent`. Use the host's inbox
 context when hooks are installed. Otherwise run `iris inbox --brief` once at
 the start of a user-requested turn, unless the user excludes communication.
 Report CLI diagnostics and identify any work beyond the displayed limit.
