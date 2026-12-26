@@ -40,7 +40,7 @@ func (app *App) runSend(ctx context.Context, args []string) error {
 
 	options := addSendFlags(flags)
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris send [--message <text>|--file <path>] [--kind message|status] [--to <project-ids>] [--reply-to <message-id>] [--correlation-id <id>] [--idempotency-key <key>] [--project <selector>] [--json] <conversation-id>\nWithout --message or --file, read content from stdin.\n")
+		return app.flagError(err, "Usage: iris send [--message <text>|--file <path>] [--kind message|status] [--to <project-ids>] [--reply-to <message-id>] [--correlation-id <id>] [--idempotency-key <key>] [--project <selector>] [--json] <conversation-id>\nWithout --message or --file, read content from stdin.\n", flags)
 	}
 
 	if flags.NArg() != 1 {

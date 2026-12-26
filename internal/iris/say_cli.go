@@ -20,7 +20,7 @@ func (app *App) runSay(ctx context.Context, args []string) error {
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 
 	if err := flags.Parse(awaitFlagsFirst(args)); err != nil {
-		return app.flagError(err, sayHelp)
+		return app.flagError(err, sayHelp, flags)
 	}
 
 	params.ConversationID = flags.Arg(0)

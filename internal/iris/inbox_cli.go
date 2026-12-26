@@ -18,7 +18,7 @@ func (app *App) runInbox(ctx context.Context, args []string) error {
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris inbox [--project <selector>] [--consumer <id>] [--brief|--json]\n")
+		return app.flagError(err, "Usage: iris inbox [--project <selector>] [--consumer <id>] [--brief|--json]\n", flags)
 	}
 
 	if flags.NArg() != 0 || (*brief && *jsonOutput) {

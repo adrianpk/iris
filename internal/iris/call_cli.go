@@ -39,7 +39,7 @@ func (app *App) runCall(ctx context.Context, args []string) error {
 
 	options := addCallFlags(flags)
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris call --to <project> --topic <topic> [--mode request|discussion] [--message <text>|--file <path>] [--project <selector>] [--idempotency-key <key>] [--json]\nWithout --message or --file, read initial content from stdin.\n")
+		return app.flagError(err, "Usage: iris call --to <project> --topic <topic> [--mode request|discussion] [--message <text>|--file <path>] [--project <selector>] [--idempotency-key <key>] [--json]\nWithout --message or --file, read initial content from stdin.\n", flags)
 	}
 
 	if flags.NArg() != 0 || *options.to == "" || *options.topic == "" {

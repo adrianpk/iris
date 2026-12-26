@@ -24,7 +24,7 @@ func (app *App) runHandshake(ctx context.Context, operation string, args []strin
 	}
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, fmt.Sprintf("Usage: iris %s [--project <selector>] [--json] <%s>\n", operation, operand))
+		return app.flagError(err, fmt.Sprintf("Usage: iris %s [--project <selector>] [--json] <%s>\n", operation, operand), flags)
 	}
 
 	if !validHandshakeOperand(operation, flags, alias) {

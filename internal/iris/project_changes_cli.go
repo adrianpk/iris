@@ -15,7 +15,7 @@ func (app *App) runProjectRename(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris projects rename --name <alias> [--json] <project-id>\n")
+		return app.flagError(err, "Usage: iris projects rename --name <alias> [--json] <project-id>\n", flags)
 	}
 
 	if flags.NArg() != 1 || *name == "" {
@@ -38,7 +38,7 @@ func (app *App) runProjectRelocate(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris projects relocate --path <directory> [--json] <project-id>\n")
+		return app.flagError(err, "Usage: iris projects relocate --path <directory> [--json] <project-id>\n", flags)
 	}
 
 	if flags.NArg() != 1 || *path == "" {

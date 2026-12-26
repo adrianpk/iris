@@ -10,6 +10,8 @@ import (
 
 const hookInputLimit = 1 << 20
 
+const hookHelp = "Usage: iris hook claude-code|codex SessionStart|UserPromptSubmit|Stop < EVENT_JSON\n"
+
 type hookInput struct {
 	CWD            string `json:"cwd"`
 	Event          string `json:"hook_event_name"`

@@ -45,9 +45,7 @@ func (app *App) runProjects(ctx context.Context, args []string) error {
 	case "register":
 		return app.runProjectRegister(ctx, args[1:])
 	case "--help", "-h":
-		_, err := io.WriteString(app.stdout, "Usage: iris projects [list|register|rename|relocate] [options]\n")
-
-		return err
+		return app.writeCommandHelp("projects", "Usage: iris projects list|register|rename|relocate [options]\n", nil)
 	}
 
 	return &usageError{message: "unknown projects command"}
@@ -61,7 +59,7 @@ func (app *App) runProjectRegister(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris projects register [--name <alias>] [--json] [directory]\n")
+		return app.flagError(err, "Usage: iris projects register [--name <alias>] [--json] [directory]\n", flags)
 	}
 
 	if flags.NArg() > 1 {
@@ -119,7 +117,7 @@ func (app *App) runProjectList(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris projects list [--limit <count>] [--cursor <id>] [--json]\n")
+		return app.flagError(err, "Usage: iris projects list [--limit <count>] [--cursor <id>] [--json]\n", flags)
 	}
 
 	if flags.NArg() != 0 {

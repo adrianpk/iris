@@ -30,9 +30,7 @@ func addBridgeFlags(flags *flag.FlagSet) *bridgeCLIOptions {
 
 func (app *App) runBridge(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		_, err := io.WriteString(app.stdout, "Usage: iris bridge start|recover|status|stop [options] <conversation-id>\nStart runs a separate foreground worker; status and stop use the selected project.\n")
-
-		return err
+		return app.writeCommandHelp("bridge", "Usage: iris bridge start|recover|status|stop [options] <conversation-id>\n", nil)
 	}
 
 	if args[0] == "recover" {
@@ -56,7 +54,7 @@ func (app *App) runBridgeStart(ctx context.Context, args []string) error {
 
 	options := addBridgeFlags(flags)
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris bridge start [--project <selector>] [--sandbox read-only|workspace-write] [--approvals deny|interactive] [--model <id>] [--turn-seconds <n>] [--max-turns <n>] [--total-seconds <n>] [--max-tokens <n>] [--json] <conversation-id>\n")
+		return app.flagError(err, "Usage: iris bridge start [--project <selector>] [--sandbox read-only|workspace-write] [--approvals deny|interactive] [--model <id>] [--turn-seconds <n>] [--max-turns <n>] [--total-seconds <n>] [--max-tokens <n>] [--json] <conversation-id>\n", flags)
 	}
 
 	if flags.NArg() != 1 {
@@ -100,7 +98,7 @@ func (app *App) runBridgeControl(ctx context.Context, operation string, args []s
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris bridge "+operation+" [--project <selector>] [--json] <conversation-id>\n")
+		return app.flagError(err, "Usage: iris bridge "+operation+" [--project <selector>] [--json] <conversation-id>\n", flags)
 	}
 
 	if flags.NArg() != 1 {
@@ -146,7 +144,7 @@ func (app *App) runBridgeRecover(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON on termination")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris bridge recover [--project <selector>] [--json] <conversation-id>\nInspect only the recorded owned turn; completed results can resume without another invocation.\n")
+		return app.flagError(err, "Usage: iris bridge recover [--project <selector>] [--json] <conversation-id>\nInspect only the recorded owned turn; completed results can resume without another invocation.\n", flags)
 	}
 
 	if flags.NArg() != 1 {

@@ -32,7 +32,7 @@ func (app *App) runPrune(ctx context.Context, args []string) error {
 	flags.BoolVar(&options.json, "json", false, "emit JSON")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris prune [--project <selector>|--all-projects] [--conversation <id>] [--state closed|expired] [--before <RFC3339>] [--dry-run] [--json]\n       iris prune --confirm <token> [--json]\nBare prune previews; only exact confirmation deletes history.\n")
+		return app.flagError(err, "Usage: iris prune [--project <selector>|--all-projects] [--conversation <id>] [--state closed|expired] [--before <RFC3339>] [--dry-run] [--json]\n       iris prune --confirm <token> [--json]\nBare prune previews; only exact confirmation deletes history.\n", flags)
 	}
 
 	if flags.NArg() != 0 {

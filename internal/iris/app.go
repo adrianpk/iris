@@ -24,16 +24,39 @@ func NewApp(stdout, stderr io.Writer) *App {
 	return &App{stdout: stdout, stderr: stderr, config: defaultConfig, cwd: os.Getwd, stdin: os.Stdin}
 }
 
-// Run executes one command and returns its process exit code.
-func (app *App) Run(ctx context.Context, args []string) int {
-	if len(args) > 0 && args[0] == "hook" {
-		app.runHook(ctx, args[1:])
-
-		return 0
+// runExitCommand runs the commands that choose their own exit code.
+func (app *App) runExitCommand(ctx context.Context, args []string) (int, bool) {
+	if len(args) == 0 {
+		return 0, false
 	}
 
-	if len(args) > 0 && args[0] == "await" {
-		return app.runAwait(ctx, args[1:])
+	switch {
+	case args[0] == "hook" && len(args) == 2 && helpArgument(args[1]):
+		if err := app.writeCommandHelp("hook", hookHelp, nil); err != nil {
+			return 1, true
+		}
+
+		return 0, true
+	case args[0] == "hook":
+		app.runHook(ctx, args[1:])
+
+		return 0, true
+	case args[0] == "await":
+		return app.runAwait(ctx, args[1:]), true
+	}
+
+	return 0, false
+}
+
+// Run executes one command and returns its process exit code.
+func (app *App) Run(ctx context.Context, args []string) int {
+	// "iris help COMMAND ..." is the same request as "iris COMMAND ... --help".
+	if len(args) > 1 && args[0] == "help" {
+		args = append(slices.Clone(args[1:]), "--help")
+	}
+
+	if code, ok := app.runExitCommand(ctx, args); ok {
+		return code
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -57,7 +80,7 @@ func (app *App) commandError(err error, args []string) int {
 
 func (app *App) run(ctx context.Context, args []string) error {
 	if len(args) == 0 || slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
-		_, err := io.WriteString(app.stdout, rootHelp)
+		_, err := io.WriteString(app.stdout, rootHelpText())
 
 		return err
 	}

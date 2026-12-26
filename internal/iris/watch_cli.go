@@ -21,7 +21,7 @@ func (app *App) runWatch(ctx context.Context, args []string) error {
 	project := flags.String("project", "", "explicit project selector")
 
 	if err := flags.Parse(awaitFlagsFirst(args)); err != nil {
-		return app.flagError(err, watchHelp)
+		return app.flagError(err, watchHelp, flags)
 	}
 
 	params.ConversationID, params.Project = flags.Arg(0), *project

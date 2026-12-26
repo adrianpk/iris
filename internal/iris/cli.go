@@ -10,41 +10,12 @@ import (
 	"slices"
 )
 
-const rootHelp = `Usage: iris <command> [options]
-
-Commands:
-  serve                       Run the private local service
-  bridge                      Start, inspect or stop a conversation worker
-  send <id>                   Persist an ordered message or status
-  reply                       Respond to a peer by alias or conversation ID
-  say                         Post a labeled owner message to both participants
-  receive <id>                Read or wait for addressed messages
-  inbox                       Summarize actionable Iris items
-  await <id>                  Wait for actionable Iris events
-  hook HOST EVENT             Surface actionable items to an agent host
-  ack <id>                    Acknowledge processing for one consumer
-  call                        Invite a project with an initial request
-  join <code>                 Accept an invitation and read the initial request
-  close <id>                  Close a conversation without deleting history
-  conversations               List visible retained conversations
-  search                      Find history by literal text, pair and dates
-  watch                       Follow conversations without consuming messages
-  show <id>                   Inspect metadata and bounded messages
-  dump <id>                   Export a complete text or JSON transcript
-  prune                       Preview or confirm retention-eligible deletion
-  projects                    Register and inspect project identities
-  stats [--project <selector>|--all-projects] [--json] Inspect storage counts
-  help                        Show command help
-
-The service uses XDG data/config/runtime roots. No network listener is opened.
-`
-
 func (app *App) runServe(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("serve", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris serve\n")
+		return app.flagError(err, "Usage: iris serve\n", flags)
 	}
 
 	if flags.NArg() != 0 {
@@ -104,11 +75,9 @@ func serveConfigured(ctx context.Context, cfg config) (resultErr error) {
 	return serveWithMaintenance(ctx, cfg, s, listener)
 }
 
-func (app *App) flagError(err error, help string) error {
+func (app *App) flagError(err error, help string, flags *flag.FlagSet) error {
 	if errors.Is(err, flag.ErrHelp) {
-		_, writeErr := io.WriteString(app.stdout, help)
-
-		return writeErr
+		return app.writeCommandHelp(flags.Name(), help, flags)
 	}
 
 	return &usageError{message: err.Error()}
@@ -123,7 +92,7 @@ func (app *App) runStats(ctx context.Context, args []string) error {
 
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris stats [--project <selector>|--all-projects] [--json]\n")
+		return app.flagError(err, "Usage: iris stats [--project <selector>|--all-projects] [--json]\n", flags)
 	}
 
 	if flags.NArg() != 0 || (*all && *selected != "") {

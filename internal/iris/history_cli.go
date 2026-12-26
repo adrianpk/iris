@@ -80,7 +80,7 @@ func (app *App) historyReference(options historyCLIOptions) (historyParams, erro
 func (app *App) runHistory(ctx context.Context, command string, args []string) error {
 	flags, options := historyFlags(command)
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, historyHelp(command))
+		return app.flagError(err, historyHelp(command), flags)
 	}
 
 	if command == "show" {

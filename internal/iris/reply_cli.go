@@ -25,7 +25,7 @@ func (app *App) runReply(ctx context.Context, args []string) error {
 	jsonOutput := flags.Bool("json", false, "emit JSON")
 
 	if err := flags.Parse(awaitFlagsFirst(args)); err != nil {
-		return app.flagError(err, replyHelp)
+		return app.flagError(err, replyHelp, flags)
 	}
 
 	if err := setReplyOperand(flags, &params, *final, *status); err != nil {

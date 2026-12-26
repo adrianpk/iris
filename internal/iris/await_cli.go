@@ -29,10 +29,7 @@ type awaitClient struct {
 func (app *App) runAwait(ctx context.Context, args []string) int {
 	options, err := app.awaitOptions(args)
 	if errors.Is(err, flag.ErrHelp) {
-		_, err = io.WriteString(app.stdout, awaitHelp)
-		if err == nil {
-			return 0
-		}
+		return 0
 	}
 
 	if err != nil {
@@ -61,12 +58,12 @@ func (app *App) awaitOptions(args []string) (awaitOptions, error) {
 	options.params.flags(flags, "with")
 
 	// Support the ID before flags as well as the usual flags-first CLI form.
-	args = awaitFlagsFirst(args)
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return options, err
-		}
+	err := flags.Parse(awaitFlagsFirst(args))
+	if errors.Is(err, flag.ErrHelp) {
+		return options, errors.Join(err, app.writeCommandHelp("await", awaitHelp, flags))
+	}
 
+	if err != nil {
 		return options, &usageError{message: err.Error()}
 	}
 

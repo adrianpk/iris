@@ -28,7 +28,7 @@ func (app *App) runDump(ctx context.Context, args []string) error {
 	flags.BoolVar(&options.json, "json", false, "emit a JSON result envelope")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json|chat] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json|chat]\n       iris dump --with <alias> [--topic <text>] [--format text|json|chat]\n")
+		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json|chat] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json|chat]\n       iris dump --with <alias> [--topic <text>] [--format text|json|chat]\n", flags)
 	}
 
 	if err := options.showOperand(flags); err != nil {

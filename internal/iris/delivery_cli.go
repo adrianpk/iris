@@ -21,7 +21,7 @@ func (app *App) runReceive(ctx context.Context, args []string) error {
 	flags.IntVar(&params.WaitSeconds, "wait", 30, "wait seconds, 0 through 60")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris receive [--consumer <id>] [--wait <seconds>] [--limit <count>] [--cursor <cursor>] [--retained] [--project <selector>] [--json] <conversation-id>\nReading does not acknowledge processing.\n")
+		return app.flagError(err, "Usage: iris receive [--consumer <id>] [--wait <seconds>] [--limit <count>] [--cursor <cursor>] [--retained] [--project <selector>] [--json] <conversation-id>\nReading does not acknowledge processing.\n", flags)
 	}
 
 	if flags.NArg() != 1 {
@@ -87,7 +87,7 @@ func (app *App) runAck(ctx context.Context, args []string) error {
 	flags.StringVar(&params.MessageID, "message-id", "", "next delivered message ID")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris ack --message-id <id> [--consumer <id>] [--project <selector>] [--json] <conversation-id>\n")
+		return app.flagError(err, "Usage: iris ack --message-id <id> [--consumer <id>] [--project <selector>] [--json] <conversation-id>\n", flags)
 	}
 
 	if flags.NArg() != 1 || params.MessageID == "" {
