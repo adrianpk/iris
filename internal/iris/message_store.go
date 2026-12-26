@@ -74,8 +74,8 @@ func (s *store) insertParticipantMessage(ctx context.Context, tx *sql.Tx, value 
 		return message{}, err
 	}
 
-	var alias string
-	if err := tx.QueryRowContext(ctx, "SELECT alias_snapshot FROM participants WHERE conversation_id=? AND project_id=?", value.state.id, value.sender.ID).Scan(&alias); err != nil {
+	alias, err := storedSenderAlias(ctx, tx, value)
+	if err != nil {
 		return message{}, err
 	}
 
@@ -116,4 +116,16 @@ func validateReply(ctx context.Context, tx *sql.Tx, params sendParams) error {
 	}
 
 	return nil
+}
+
+func storedSenderAlias(ctx context.Context, tx *sql.Tx, value messageCreation) (string, error) {
+	if value.params.Kind == "owner" {
+		return "owner", nil
+	}
+
+	var alias string
+
+	err := tx.QueryRowContext(ctx, "SELECT alias_snapshot FROM participants WHERE conversation_id=? AND project_id=?", value.state.id, value.sender.ID).Scan(&alias)
+
+	return alias, err
 }

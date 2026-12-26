@@ -73,7 +73,7 @@ func (s *store) dispatch(ctx context.Context, req request) response {
 	switch req.Operation {
 	case "conversations", "search", "show", "inbox", "watch":
 		return s.handleHistory(ctx, req)
-	case "receive", "ack", "await", "reply":
+	case "receive", "ack", "await", "reply", "say":
 		return s.handleDelivery(ctx, req)
 	case "send":
 		return s.handleSend(ctx, req)

@@ -17,6 +17,7 @@ Commands:
   bridge                      Start, inspect or stop a conversation worker
   send <id>                   Persist an ordered message or status
   reply                       Respond to a peer by alias or conversation ID
+  say                         Post a labeled owner message to both participants
   receive <id>                Read or wait for addressed messages
   inbox                       Summarize actionable Iris items
   await <id>                  Wait for actionable Iris events

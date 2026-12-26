@@ -168,7 +168,10 @@ func composeDesktopNotice(id, kind, from string, participants []participant) (de
 	label := "Iris: " + escapeTerminal(participants[0].Alias, false) + " ↔ " + escapeTerminal(participants[1].Alias, false)
 
 	event := "Conversation " + kind
-	if from != "" {
+	switch {
+	case kind == "owner":
+		event = "Owner message"
+	case from != "":
 		event = kind + " from " + escapeTerminal(chatRecipient(from, participants), false)
 	}
 

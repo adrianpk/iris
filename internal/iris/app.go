@@ -36,6 +36,10 @@ func (app *App) Run(ctx context.Context, args []string) int {
 		return app.runAwait(ctx, args[1:])
 	}
 
+	if err := ctx.Err(); err != nil {
+		return app.commandError(err, args)
+	}
+
 	if err := app.run(ctx, args); err != nil {
 		return app.commandError(err, args)
 	}
@@ -52,10 +56,6 @@ func (app *App) commandError(err error, args []string) int {
 }
 
 func (app *App) run(ctx context.Context, args []string) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-
 	if len(args) == 0 || slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
 		_, err := io.WriteString(app.stdout, rootHelp)
 
@@ -75,6 +75,8 @@ func (app *App) run(ctx context.Context, args []string) error {
 	}
 
 	switch args[0] {
+	case "say":
+		return app.runSay(ctx, args[1:])
 	case "watch":
 		return app.runWatch(ctx, args[1:])
 	case "reply":

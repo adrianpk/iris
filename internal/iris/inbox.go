@@ -30,6 +30,7 @@ type inboxItem struct {
 	ConversationID string     `json:"conversation_id"`
 	PeerAlias      string     `json:"peer_alias"`
 	Messages       int        `json:"messages"`
+	OwnerMessages  int        `json:"owner_messages"`
 	Statuses       int        `json:"statuses"`
 	Invitation     bool       `json:"invitation"`
 	TerminalState  string     `json:"terminal_state,omitempty"`
@@ -82,7 +83,8 @@ WITH summaries AS (
    CASE WHEN c.state IN ('closed','expired') AND self.joined_at IS NOT NULL
         AND c.next_sequence-1>coalesce(cc.acked_sequence,0) THEN c.state ELSE '' END AS terminal,
    count(*) FILTER (WHERE m.kind IN ('message','final')) AS messages,
-   count(*) FILTER (WHERE m.kind='status') AS statuses
+   count(*) FILTER (WHERE m.kind='status') AS statuses,
+   count(*) FILTER (WHERE m.kind='owner') AS owners
  FROM participants self
  JOIN conversations c ON c.id=self.conversation_id
  JOIN projects peer ON peer.id=CASE WHEN c.project_low=self.project_id THEN c.project_high ELSE c.project_low END
@@ -91,12 +93,12 @@ WITH summaries AS (
  LEFT JOIN message_recipients r ON r.conversation_id=c.id AND r.project_id=self.project_id
    AND self.joined_at IS NOT NULL AND c.state<>'pending'
  LEFT JOIN messages m ON m.id=r.message_id AND m.sequence>coalesce(cc.acked_sequence,0)
-   AND m.kind IN ('message','status','final')
+   AND m.kind IN ('message','status','final','owner')
  WHERE self.project_id=:project
  GROUP BY c.id
 )
-SELECT id,alias,code,terminal,messages,statuses,count(*) OVER ()
- FROM summaries WHERE code<>'' OR terminal<>'' OR messages+statuses>0
+SELECT id,alias,code,terminal,messages,statuses,owners,count(*) OVER ()
+ FROM summaries WHERE code<>'' OR terminal<>'' OR messages+statuses+owners>0
  ORDER BY last_activity_at DESC,id DESC LIMIT :limit`
 
 func (s *store) readInbox(ctx context.Context, tx *sql.Tx, projectID, consumer string, summary *inboxSummary) (resultErr error) {
@@ -112,7 +114,7 @@ func (s *store) readInbox(ctx context.Context, tx *sql.Tx, projectID, consumer s
 		var item inboxItem
 
 		var code string
-		if err := rows.Scan(&item.ConversationID, &item.PeerAlias, &code, &item.TerminalState, &item.Messages, &item.Statuses, &total); err != nil {
+		if err := rows.Scan(&item.ConversationID, &item.PeerAlias, &code, &item.TerminalState, &item.Messages, &item.Statuses, &item.OwnerMessages, &total); err != nil {
 			return err
 		}
 

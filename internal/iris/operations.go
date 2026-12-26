@@ -140,6 +140,8 @@ func (s *store) handleDelivery(ctx context.Context, req request) response {
 		return typedOperation(ctx, req, s.await)
 	case "reply":
 		return typedOperation(ctx, req, s.reply)
+	case "say":
+		return typedOperation(ctx, req, s.say)
 	}
 
 	if req.Operation == "receive" {

@@ -24,6 +24,7 @@ transcripts. See [history](history.md) for both forms.
 | `close ID` | Close explicitly; also accepts `--with ALIAS` and exact `--topic`. |
 | `send ID` | Body input as for call; optional `--project`, `--to`, `--kind`, `--reply-to`, `--correlation-id`, `--idempotency-key`. |
 | `reply [ID]` | Select `--to ALIAS` with optional `--topic`, or supply an ID. Use `--final`, `--status`, or an ordinary reply. |
+| `say [ID]` | Post kind `owner` to both participants in an active conversation. Requires `--message`. Select an ID or `--with ALIAS` and optional exact `--topic`. |
 | `receive ID` | `--project`, `--consumer`, `--wait`, `--limit`, `--cursor`, `--retained`; reading leaves acknowledgments unchanged. |
 | `await [ID]` | Select `--with ALIAS` with optional exact `--topic`, or supply an ID. `--timeout`, `--consumer`, `--project`, `--json`, `--stream`; waits for messages, closure or a real deadline. |
 | `inbox` | Actionable items for `--project` and `--consumer`; output with `--brief` or `--json`. |
@@ -51,7 +52,7 @@ selection rules. Times use RFC3339. Cursor filters/scope must match the page
 that issued them. `show` and `dump` cannot guess an ordinal without a pair.
 
 The private operation groups are `projects.register`, `projects.list`,
-`projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `reply`, `receive`,
+`projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `reply`, `say`, `receive`,
 `ack`, `await`, `inbox`, `conversations`, `search`, `show`, `watch`, `stats`, `dump.open`, `dump.page`,
 `dump.close`, `prune.preview` and `prune.confirm`. Bridge owner RPCs are an
 internal authority boundary: `bridge.claim`, `bridge.status`, `bridge.stop`,
@@ -65,7 +66,7 @@ parameters, defaults, bounds, durability and error behavior.
 
 ## Alias selection
 
-`await`, `close`, `show`, `dump` and `watch` accept `--with ALIAS`. Use `reply --to
+`await`, `close`, `show`, `dump`, `watch` and `say` accept `--with ALIAS`. Use `reply --to
 ALIAS` to select the same scope when sending a reply. All select the open
 conversation for that registered project and peer. `--topic` narrows the
 selection by exact, case-sensitive equality. Ambiguity returns
@@ -77,7 +78,7 @@ selection by exact, case-sensitive equality. Ambiguity returns
 
 `iris inbox` defaults to `--brief` and consumer `iris-agent`. It reads pending
 invitations for the registered recipient, unacknowledged addressed messages
-and status updates, and unacknowledged terminal notices for joined
+including owner messages and status updates, and unacknowledged terminal notices for joined
 participants. It leaves delivery, acknowledgment and activity state unchanged.
 
 Brief output has one body-free line per conversation, newest activity first,

@@ -8,7 +8,7 @@ is held while waiting for a socket, model or approval. See
 
 ## Schema and migrations
 
-Storage schema version is 5; wire/result schema version is independently 1.
+Storage schema version is 6; wire/result schema version is independently 1.
 Ordered embedded migrations and their checksums are applied atomically before
 readiness. A newer schema, modified applied checksum or failed migration stops
 startup. Failed upgrades roll back both schema and migration ledger writes.
@@ -68,3 +68,7 @@ Schema 5 adds conversation modes and terminal reasons. Existing conversations
 become discussions. The migration preserves messages, replies, recipients,
 consumer positions and bridge bindings while extending the message kind
 constraint for final answers.
+
+Schema 6 adds the owner message kind and requires its sender label to be
+`owner`. The sender project remains a participant, and delivery records,
+reply links and bridge state survive the migration.

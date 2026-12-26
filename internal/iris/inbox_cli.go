@@ -69,6 +69,10 @@ func (item inboxItem) brief() string {
 		parts = append(parts, inboxCount(item.Statuses, "status update"))
 	}
 
+	if item.OwnerMessages > 0 {
+		parts = append(parts, inboxCount(item.OwnerMessages, "owner message"))
+	}
+
 	if item.Invitation {
 		parts = append(parts, "1 invitation")
 	}
@@ -77,7 +81,12 @@ func (item inboxItem) brief() string {
 		parts = append(parts, "1 "+item.TerminalState+" notice")
 	}
 
-	return fmt.Sprintf("Iris: %s from %s; run: %s", strings.Join(parts, ", "), item.PeerAlias, strings.Join(item.NextAction.Argv, " "))
+	source := "from " + item.PeerAlias
+	if item.OwnerMessages > 0 {
+		source = "in conversation with " + item.PeerAlias
+	}
+
+	return fmt.Sprintf("Iris: %s %s; run: %s", strings.Join(parts, ", "), source, strings.Join(item.NextAction.Argv, " "))
 }
 
 func inboxCount(count int, singular string) string {

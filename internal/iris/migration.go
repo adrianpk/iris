@@ -26,7 +26,10 @@ var bridgeUsageSchema string
 //go:embed migrations/005_exchange_modes.sql
 var exchangeModesSchema string
 
-const storageSchemaVersion = 5
+//go:embed migrations/006_owner_messages.sql
+var ownerMessagesSchema string
+
+const storageSchemaVersion = 6
 
 type migration struct {
 	version int
@@ -39,7 +42,7 @@ type migrationRecord struct {
 }
 
 func initialMigrations() []migration {
-	return []migration{{version: 1, sql: initialSchema}, {version: 2, sql: bridgeProgressSchema}, {version: 3, sql: bridgeResultSchema}, {version: 4, sql: bridgeUsageSchema}, {version: 5, sql: exchangeModesSchema}}
+	return []migration{{version: 1, sql: initialSchema}, {version: 2, sql: bridgeProgressSchema}, {version: 3, sql: bridgeResultSchema}, {version: 4, sql: bridgeUsageSchema}, {version: 5, sql: exchangeModesSchema}, {version: 6, sql: ownerMessagesSchema}}
 }
 
 func migrationChecksum(text string) string {

@@ -194,7 +194,7 @@ func findReplyTarget(ctx context.Context, tx *sql.Tx, params replyParams, positi
 	var target replyTarget
 
 	query := `SELECT m.id,m.sequence FROM messages m JOIN message_recipients r ON r.message_id=m.id
- WHERE m.conversation_id=? AND r.project_id=? AND m.sender_project_id<>r.project_id AND m.kind<>'system'`
+ WHERE m.conversation_id=? AND r.project_id=? AND m.sender_project_id<>r.project_id AND m.kind IN ('message','status','final')`
 	if params.ReplyTo != "" {
 		err := tx.QueryRowContext(ctx, query+" AND m.id=?", position.ConversationID, position.ProjectID, params.ReplyTo).Scan(&target.ID, &target.Sequence)
 		if errors.Is(err, sql.ErrNoRows) {

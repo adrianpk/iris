@@ -93,6 +93,7 @@ func checkRejections(ctx context.Context, db *sql.DB) error {
 		{"missing terminal reason", "UPDATE conversations SET state='closed',terminal_at=1 WHERE id='first'"},
 		{"answered discussion", "UPDATE conversations SET state='closed',terminal_at=1,terminal_reason='answered' WHERE id='first'"},
 		{"terminal reason on active exchange", "UPDATE conversations SET terminal_reason='closed' WHERE id='first'"},
+		{"mislabelled owner event", "UPDATE messages SET kind='owner' WHERE id='initial'"},
 		{"system event with sender", "UPDATE messages SET kind='system' WHERE id='initial'"},
 		{"cross-conversation reply", `INSERT INTO messages
  (id,conversation_id,sequence,sender_project_id,sender_alias,created_at,kind,body,reply_to,payload_digest)

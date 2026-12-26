@@ -47,8 +47,8 @@ service events have a null sender project and sender alias `iris`.
 iris reply --to alpha --final --message "JSON is accepted."
 ```
 
-Reply targets the oldest unacknowledged non-system message addressed by the
-peer. Supply `--reply-to MESSAGE_ID` to select a specific delivery. Provide an
+Reply targets the oldest unacknowledged ordinary message, status update or
+final answer addressed by the peer. Supply `--reply-to MESSAGE_ID` to select a specific delivery. Provide an
 ID or select the peer with `--to ALIAS` and optional exact `--topic`. Reply
 defaults to consumer `iris-agent` and uses a stable idempotency key derived from
 the target ID and kind. Status keys also include a digest of the body so
@@ -64,6 +64,20 @@ answer to a request. A responder can continue sending status updates after a
 final answer. Another ordinary message or final answer requires a requester
 follow-up. While a request awaits an answer, the responder can refer to its
 latest request message for a status or final answer after acknowledging it.
+
+## Owner input
+
+```sh
+iris say --with beta --message "Please use the short form."
+```
+
+The `say` operation accepts `body` and an active conversation selected by
+`conversation_id` or `with` (peer alias) with an optional exact `topic`. It requires
+joined membership in the selected project and uses the ordinary message body
+limit. It stores the invoking project ID with kind and sender label `owner`
+and addresses the message to both participants. Both consumers can receive
+and acknowledge it in delivery order. See [trust](trust.md) for what the
+label means.
 
 ## Receive
 
