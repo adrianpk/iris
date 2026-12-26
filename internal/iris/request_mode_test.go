@@ -104,10 +104,25 @@ func TestRequestReplyKindsAndOrdering(t *testing.T) {
 		t.Fatalf("responder still able to send: %v", err)
 	}
 
+	assertResponderCannotReplyAgain(t, f)
+
 	assertInvalidFinal(t, f.store, closeReference(f.alpha, f.conversation.ID))
 
 	discussion := directRequestFixture(t, "discussion")
 	assertInvalidFinal(t, discussion.store, closeReference(discussion.beta, discussion.conversation.ID))
+}
+
+func assertResponderCannotReplyAgain(t *testing.T, f deliveryFixture) {
+	t.Helper()
+
+	for _, kind := range []string{"message", "final"} {
+		_, err := f.store.reply(t.Context(), replyParams{
+			conversationParams: closeReference(f.beta, f.conversation.ID), Body: "Another answer", Kind: kind,
+		})
+		if !hasCode(err, "request_answered") {
+			t.Fatalf("second %s after final: %v", kind, err)
+		}
+	}
 }
 
 func assertInvalidFinal(t *testing.T, s *store, ref conversationParams) {

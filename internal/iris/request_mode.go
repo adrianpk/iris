@@ -49,7 +49,7 @@ func checkRequestSend(ctx context.Context, tx *sql.Tx, state lifecycleState, sen
 	}
 
 	if sender != progress.requester && progress.final > progress.followup {
-		return problem("request_answered", "wait for the requester to acknowledge the final answer or send a follow-up")
+		return requestAnsweredError()
 	}
 
 	return nil
@@ -70,6 +70,10 @@ func (s *store) closeAcknowledgedRequest(ctx context.Context, tx *sql.Tx, state 
 	}
 
 	return s.finishWithReason(ctx, tx, state, "closed", "answered")
+}
+
+func requestAnsweredError() *serviceError {
+	return problem("request_answered", "wait for the requester to acknowledge the final answer or send a follow-up")
 }
 
 func inactiveExchange(state lifecycleState, message string) *serviceError {

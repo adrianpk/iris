@@ -96,7 +96,7 @@ func (s *store) replyTx(ctx context.Context, tx *sql.Tx, plan selectionPlan, par
 
 	target, err := selectReplyInput(ctx, tx, params, position)
 	if err != nil {
-		cause := s.replyTargetError(ctx, tx, params, err)
+		cause := s.replyTargetError(ctx, tx, params, selected.ID, err)
 
 		var rejection *serviceError
 		if errors.As(cause, &rejection) {
@@ -130,7 +130,7 @@ func replyKey(id, kind, body string) string {
 	return key
 }
 
-func (s *store) replyTargetError(ctx context.Context, tx *sql.Tx, params replyParams, targetErr error) error {
+func (s *store) replyTargetError(ctx context.Context, tx *sql.Tx, params replyParams, sender string, targetErr error) error {
 	if !hasCode(targetErr, "no_reply_target") {
 		return targetErr
 	}
@@ -146,6 +146,17 @@ func (s *store) replyTargetError(ctx context.Context, tx *sql.Tx, params replyPa
 
 	if state.reason != "" {
 		return inactiveExchange(state, "the conversation has ended")
+	}
+
+	if state.mode == "request" && params.Kind != "status" {
+		progress, err := readRequestProgress(ctx, tx, state.id)
+		if err != nil {
+			return err
+		}
+
+		if sender != progress.requester && progress.final > progress.followup {
+			return requestAnsweredError()
+		}
 	}
 
 	return targetErr
@@ -284,7 +295,7 @@ func (s *store) replySendError(ctx context.Context, tx *sql.Tx, selected string,
 	}
 
 	if selected != progress.requester && progress.final > progress.followup {
-		return problem("request_answered", "wait for the requester to acknowledge the final answer or send a follow-up")
+		return requestAnsweredError()
 	}
 
 	return err
