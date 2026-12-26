@@ -19,6 +19,17 @@ into an agent. `show` is paged; `dump` emits a complete frozen transcript or
 fails with no partial successful stdout. Use `--all-projects` explicitly for
 administration outside a project.
 
+To follow an active exchange, copy the watch command from `call` into a
+second terminal. The watch exits at closure. For this retained request,
+render the same chat format directly:
+
+```sh
+iris dump --project "$demo/alpha" --format chat "$conversation"
+```
+
+See [Watch Iris conversations](../../how-to/watch-conversations.md) for views
+across a project or all projects.
+
 Closed and expired conversations stay available during retention, which defaults
 to 30 days. Expiration removes a conversation from active inboxes; it does not
 delete its history. To inspect eligible deletion later:

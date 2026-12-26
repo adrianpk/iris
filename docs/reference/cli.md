@@ -32,7 +32,8 @@ transcripts. See [history](history.md) for both forms.
 | `conversations` | Scoped history with common filters below; all lifecycle states by default; `--active` selects pending/active. |
 | `search` | Scoped retained history with literal `--text` and common filters. |
 | `show [ID]` | Metadata and bounded ordered messages; select ID, `--with ALIAS`, or `--pair` plus `--ordinal`. |
-| `dump [ID]` | Complete frozen `--format text|json`; ID or `--pair` plus `--ordinal`; project/all-project scope; also accepts `--with ALIAS` for the current project. |
+| `watch [ID]` | Follow one conversation by ID or `--with`, open project conversations with `--all`, or all projects with `--everything`. Set `--history` from 0 to 200. |
+| `dump [ID]` | Complete frozen text, JSON or chat format; ID or `--pair` plus `--ordinal`; project/all-project scope; also accepts `--with ALIAS` for the current project. |
 | `stats` | Project counts or explicit `--all-projects`; logical SQLite page allocation is service-wide. |
 | `prune` | Bare or `--dry-run` previews; scope, `--conversation`, `--state` and `--before` select eligible history. |
 | `prune --confirm TOKEN` | Confirm the exact preview; cannot add new selection flags. |
@@ -51,7 +52,7 @@ that issued them. `show` and `dump` cannot guess an ordinal without a pair.
 
 The private operation groups are `projects.register`, `projects.list`,
 `projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `reply`, `receive`,
-`ack`, `await`, `inbox`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
+`ack`, `await`, `inbox`, `conversations`, `search`, `show`, `watch`, `stats`, `dump.open`, `dump.page`,
 `dump.close`, `prune.preview` and `prune.confirm`. Bridge owner RPCs are an
 internal authority boundary: `bridge.claim`, `bridge.status`, `bridge.stop`,
 `bridge.renew`, `bridge.checkpoint`, `bridge.receive`, `bridge.record`,
@@ -64,7 +65,7 @@ parameters, defaults, bounds, durability and error behavior.
 
 ## Alias selection
 
-`await`, `close`, `show` and `dump` accept `--with ALIAS`. Use `reply --to
+`await`, `close`, `show`, `dump` and `watch` accept `--with ALIAS`. Use `reply --to
 ALIAS` to select the same scope when sending a reply. All select the open
 conversation for that registered project and peer. `--topic` narrows the
 selection by exact, case-sensitive equality. Ambiguity returns

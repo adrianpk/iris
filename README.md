@@ -107,6 +107,11 @@ iris dump CONVERSATION_ID > transcript.txt
 iris dump --format json CONVERSATION_ID > transcript.json
 ```
 
+Follow an exchange live with the watch command printed by `iris call`.
+Use `iris dump --format chat CONVERSATION_ID` for the same readable message
+blocks in a saved transcript. [Desktop notifications](docs/how-to/desktop-notifications.md)
+can announce work when a terminal is idle.
+
 Historical labels remain readable after project aliases or paths change.
 Human output is the default; commands support `--json` for machine use.
 Explicit `--all-projects` selection enables local administration outside a

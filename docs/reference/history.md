@@ -64,17 +64,41 @@ additional matches; show or dump provides the messages. Topic/alias-only matches
 can have no matching message excerpt. Search uses the same deterministic
 keyset pages and limits as conversation listings.
 
+## Follow conversations
+
+```sh
+iris watch CONVERSATION_ID
+iris watch --with beta --topic 'Accepted format'
+iris watch --all --history 0
+iris watch --everything --history 50
+```
+
+Watch starts with the latest 20 messages across its selected scope. Set
+`--history` from 0 through 200. It then reads subsequent messages using
+conversation-local sequence positions held by the client. A view of one
+conversation ends after terminal delivery. A group view continues until
+interrupted. `--all` selects the current project's open exchanges and
+follows their terminal events. `--everything` explicitly includes all
+projects and retained conversations.
+
+The view creates no delivery cursor, sends no acknowledgment and does not
+renew activity. Watch shows the same escaped chat blocks as
+`dump --format chat`.
+
 ## Export complete history
 
 ```sh
 iris dump CONVERSATION_ID > transcript.txt
 iris dump --format json CONVERSATION_ID > transcript.json
+iris dump --format chat CONVERSATION_ID > chat.txt
 iris dump --json CONVERSATION_ID | jq '.result.messages'
 iris dump --all-projects --pair alpha,beta --ordinal 2 --format json
 ```
 
 `--format text` is the default. Text includes readable participant labels,
 lifecycle times, topic and each complete message in sequence order.
+`--format chat` renders only message blocks with UTC timestamps, sender,
+recipient aliases, kind and indented body. Terminal controls are escaped.
 `--format json` emits one transcript object containing `schema_version` (1),
 `conversation`, `participants` and ordered `messages`. Messages retain IDs,
 sequences, sender and recipient identities, kinds, timestamps, complete bodies,
@@ -121,12 +145,18 @@ not the sum of physical database, WAL and shared-memory files.
 ## Protocol
 
 History operations use the existing versioned private Unix protocol:
-`conversations`, `show`, `search`, `dump.open`, `dump.page`, `dump.close`, and
+`conversations`, `show`, `search`, `watch`, `dump.open`, `dump.page`, `dump.close`, and
 `stats`. History parameters use `project` or `cwd`, or explicit `all_projects`;
 optional filters are `conversation_id`, `state`, `pair` (two selectors),
 `ordinal`, `text`, `since`, `until`, `limit` and `cursor`.
 
-`dump.open` requires one conversation ID or pair/ordinal, without a cursor.
+`watch` uses project or cwd selection and a conversation ID or alias, `all`,
+or `everything`. The initial request omits `positions` and provides
+`history`. Subsequent requests echo the returned per-conversation sequence
+positions and can wait up to 60 seconds. A page reports events and a
+`done` flag. Positions and events fit the existing wire limits.
+
+`dump.open` requires one conversation ID, alias or pair/ordinal, without a cursor.
 It returns `lease_id`, expiry, frozen conversation/participants and
 `highest_sequence`. Page requests contain `lease_id` and optional cursor.
 Close accepts only `lease_id` and is idempotent. Lease tokens and cursors are

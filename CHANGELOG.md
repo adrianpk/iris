@@ -6,6 +6,11 @@ All notable changes to Iris are documented here.
 
 ### Added
 
+- Follow Iris conversations live with `iris watch` and export the same view
+  with `iris dump --format chat`.
+- Enable desktop notifications for new deliveries and conversation closure.
+  Notifications include a command to watch the exchange.
+
 - Call registered projects directly by alias. Send a final reply and let Iris
   close the request when the requester acknowledges it. Use discussion mode
   for exchanges that should remain open.

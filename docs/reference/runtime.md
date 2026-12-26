@@ -25,6 +25,9 @@ The optional configuration is a version-1 JSON object:
   "schema_version": 1,
   "max_connections": 128,
   "request_timeout_seconds": 10,
+  "notifications": {
+    "desktop": false
+  },
   "lifecycle": {
     "invitation_seconds": 7200,
     "inactivity_seconds": 86400,
@@ -38,6 +41,13 @@ and lifecycle durations from 1 through 315360000 seconds. Omitted fields retain
 defaults. Unknown fields, null policy values, unsupported versions and malformed
 JSON fail startup. Policy reload requires daemon restart. Issued invitation
 deadlines stay fixed; inactivity/retention use the current loaded policy.
+
+`notifications.desktop` defaults to false. When enabled, the daemon invokes
+`notify-send` after committed addressed messages or terminal events. It uses
+a bounded child process and a 10-second coalescing window per conversation.
+The notification includes fixed Iris text, project aliases and a watch
+command. The daemon logs notifier failures once per process and continues
+delivery. See [desktop notifications](../how-to/desktop-notifications.md).
 
 ## Wire framing
 
