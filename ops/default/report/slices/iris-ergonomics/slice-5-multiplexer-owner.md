@@ -58,9 +58,9 @@ inside the same-user trust boundary.
 ## Files of Interest
 
 - [OD1 and multiplexer behavior](../../../spec/iris-ergonomics.md)
-- [Wake-up layers](../../../../../../docs/explanation/wake-up-layers.md)
-- [Runtime configuration](../../../../../../docs/reference/runtime.md)
-- [Trust and authority](../../../../../../docs/reference/trust.md)
+- [Wake-up layers](../../../../../docs/explanation/wake-up-layers.md)
+- [Runtime configuration](../../../../../docs/reference/runtime.md)
+- [Trust and authority](../../../../../docs/reference/trust.md)
 - [Slice 5 ticket](../../../ticket/ready/20261226165018-iris-multiplexer-owner.md)
 
 ## Validation
