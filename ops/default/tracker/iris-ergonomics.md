@@ -14,15 +14,15 @@ Model: [Iris data model](../spec/iris-model.md)
 
 Base branch: `dev`
 
-Active slice: Slice 4, in-progress; watch and notifications.
+Active slice: Slice 5, in-progress; multiplexer and owner input.
 
-Active tasks: T4.1 through T4.4.
+Active tasks: T5.1. Adapter implementation requires OD1 verification.
 
 Execution gate: authorized by the maintainer on 2026-12-26 for Looper
 execution. Startup requires the committed and pushed artifacts and a passing
 preflight.
 
-Progress: 3 of 5 slices delivered; 12 of 20 tasks completed.
+Progress: 4 of 5 slices delivered; 16 of 20 tasks completed.
 
 ## Entry conditions
 
@@ -43,8 +43,8 @@ Progress: 3 of 5 slices delivered; 12 of 20 tasks completed.
 | Slice 1 | inbox and hooks | delivered | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | `#11` | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
 | Slice 2 | await and next action | delivered | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | `#12` | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
 | Slice 3 | alias addressing and requests | delivered | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | `#13` | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
-| Slice 4 | watch and notifications | in-progress | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
-| Slice 5 | multiplexer and owner input | planned | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
+| Slice 4 | watch and notifications | delivered | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | `#14` | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
+| Slice 5 | multiplexer and owner input | in-progress | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
 
 ## Slice 1 Tasks
 
@@ -77,16 +77,16 @@ Progress: 3 of 5 slices delivered; 12 of 20 tasks completed.
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T4.1 | in-progress | `feat(history): follow Iris conversations live` | none | not run |
-| T4.2 | in-progress | `feat(history): render Iris transcripts as chat` | none | not run |
-| T4.3 | in-progress | `feat(notify): announce Iris deliveries on the desktop` | none | not run |
-| T4.4 | in-progress | `docs(watch): document watching and notifications` | none | not run |
+| T4.1 | completed | `feat(history): follow Iris conversations live` | `ee5351173c83` | Passed on merged PR `#14` head. |
+| T4.2 | completed | `feat(history): render Iris transcripts as chat` | `68202633f453` | Passed on merged PR `#14` head. |
+| T4.3 | completed | `feat(notify): announce Iris deliveries on the desktop` | `e50a15eeb8c9` | Passed on merged PR `#14` head. |
+| T4.4 | completed | `docs(watch): document watching and notifications` | `4b7a5ad70f47` | Passed on merged PR `#14` head. |
 
 ## Slice 5 Tasks
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T5.1 | planned | `docs(multiplexer): verify the herdr adapter contract` | none | not run |
+| T5.1 | in-progress | `docs(multiplexer): verify the herdr adapter contract` | none | not run |
 | T5.2 | planned | `feat(multiplexer): wake agent panes through herdr` | none | not run |
 | T5.3 | planned | `feat(owner): let the owner post and watch automatically` | none | not run |
 | T5.4 | planned | `test(acceptance): verify an unattended agent request exchange` | none | not run |

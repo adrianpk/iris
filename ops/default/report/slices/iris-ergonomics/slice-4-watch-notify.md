@@ -1,6 +1,6 @@
 # Slice 4: Watch and Notifications
 
-Status: reviewing
+Status: delivered
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -54,6 +54,9 @@ or topics.
 - [Notification guide](../../../../../docs/how-to/desktop-notifications.md)
 
 ## Validation
+
+All six checks passed through Looper at clean PR head
+`2d1b8afbd845102af519876c3b3827ce69d015fe`, merged into `dev` through PR #14.
 
 - `make verify`
 - `make docs-check`
