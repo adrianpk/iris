@@ -27,6 +27,8 @@ func messageWait(req request) (int, bool) {
 		}
 
 		seconds = params.WaitSeconds
+	case "watch":
+		return watchWait(req)
 	case "await":
 		return awaitWait(req)
 	case "bridge.receive":
@@ -50,4 +52,13 @@ func awaitWait(req request) (int, bool) {
 	}
 
 	return (params.WaitMillis + 999) / 1000, true
+}
+
+func watchWait(req request) (int, bool) {
+	var params watchParams
+	if err := decodeJSON(req.Params, &params); err != nil {
+		return 0, false
+	}
+
+	return params.WaitSeconds, params.WaitSeconds >= 0 && params.WaitSeconds <= 60
 }

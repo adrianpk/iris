@@ -75,6 +75,8 @@ func (app *App) run(ctx context.Context, args []string) error {
 	}
 
 	switch args[0] {
+	case "watch":
+		return app.runWatch(ctx, args[1:])
 	case "reply":
 		return app.runReply(ctx, args[1:])
 	case "bridge":

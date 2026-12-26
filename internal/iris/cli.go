@@ -27,6 +27,7 @@ Commands:
   close <id>                  Close a conversation without deleting history
   conversations               List visible retained conversations
   search                      Find history by literal text, pair and dates
+  watch                       Follow conversations without consuming messages
   show <id>                   Inspect metadata and bounded messages
   dump <id>                   Export a complete text or JSON transcript
   prune                       Preview or confirm retention-eligible deletion

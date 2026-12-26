@@ -75,7 +75,7 @@ func (hub *waitHub) notify(conversationID string) {
 	defer hub.mu.Unlock()
 
 	for waiter := range hub.waiters {
-		if waiter.conversationID == conversationID {
+		if waiter.conversationID == conversationID || waiter.conversationID == "" {
 			select {
 			case waiter.ready <- struct{}{}:
 			default:
