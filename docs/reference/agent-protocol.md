@@ -1,9 +1,8 @@
 # Agent protocol
 
-Iris uses versioned JSON envelopes. The `call`, `join`, `send`, `receive`,
+Iris uses versioned JSON envelopes. The `call`, `join`, `send`, `reply`, `receive`,
 `await`, `ack`, `close` and `inbox` commands attach `next_action` to success
-and error envelopes. Errors from these commands use stderr. The standalone
-`reply` command and alias selectors arrive with alias addressing.
+and error envelopes. Errors from these commands use stderr. Alias selection can also supply candidate IDs and topics as structured error data.
 
 ## Next action
 
@@ -28,10 +27,11 @@ after their work is complete.
 ## Await
 
 ```sh
-iris await --timeout 2m --json CONVERSATION_ID
+iris await --with beta --timeout 2m --json
 ```
 
-The timeout accepts Go durations from `1s` through `24h` and defaults to `30m`.
+An ID can select retained history. Alias and exact topic selectors choose open
+conversations. The timeout accepts Go durations from `1s` through `24h` and defaults to `30m`.
 The default consumer is `iris-agent`. One CLI deadline covers pending
 invitations, daemon waits, and retries. The client retries service saturation
 and interrupted socket connections with exponential delays from 1 to 30
@@ -65,7 +65,7 @@ Leading system events appear with the next emitted record.
 `iris inbox --json` exposes the selected consumer's active await subscriptions
 in `result.waiters` as conversation IDs. A subscription disappears when the
 poll ends or the client disconnects. The `result.awaiting` array lists up to
-20 open conversations whose last ordinary message came from the selected
-project. Entries include `waiter_active` and a generated await action.
+20 open conversations awaiting a reply. Requests use the latest requester
+message and final answer. Discussions use the latest ordinary sender. Entries include `waiter_active` and a generated await action.
 Stop hooks use these entries to remind an agent to start a background await
 when it has no registered waiter. Status updates do not count as replies.

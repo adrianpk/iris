@@ -41,6 +41,30 @@ Public messages contain `schema_version`, `conversation_id`, `message_id`,
 Timestamps are UTC RFC3339Nano. Optional fields are JSON null when absent;
 service events have a null sender project and sender alias `iris`.
 
+## Reply and final answers
+
+```sh
+iris reply --to alpha --final --message "JSON is accepted."
+```
+
+Reply targets the oldest unacknowledged non-system message addressed by the
+peer. Supply `--reply-to MESSAGE_ID` to select a specific delivery. Provide an
+ID or select the peer with `--to ALIAS` and optional exact `--topic`. Reply
+defaults to consumer `iris-agent` and uses a stable idempotency key derived from
+the target ID and kind. Status keys also include a digest of the body so
+distinct progress updates can refer to the same request.
+
+The response commits even if a prior delivery blocks acknowledgment of the
+target. Its next action then directs the caller to handle and acknowledge
+earlier deliveries in order. When retrying after an uncertain result, reuse
+the conversation ID, explicit message ID, reply kind and payload.
+
+Use `--status` for progress updates and `--final` for the responder's final
+answer to a request. A responder can continue sending status updates after a
+final answer. Another ordinary message or final answer requires a requester
+follow-up. While a request awaits an answer, the responder can refer to its
+latest request message for a status or final answer after acknowledging it.
+
 ## Receive
 
 ```sh
@@ -81,7 +105,9 @@ iris ack --consumer manual --message-id DELIVERED_MESSAGE_ID --json CONVERSATION
 The `ack` operation accepts `conversation_id`, `message_id` and `consumer_id`
 (default `manual`). Its result contains schema version 1, conversation,
 project, consumer, acknowledged sequence and delivered sequence, using the
-same field names as receive.
+same field names as receive. A requester acknowledgment of the latest final
+answer closes the request atomically with reason `answered`. A final answer
+superseded by a requester follow-up does not close it.
 
 Only the next addressed unacknowledged message delivered to that consumer can
 advance processing. Unaddressed sequence gaps do not block it. Skipping work

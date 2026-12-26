@@ -4,25 +4,22 @@ Two project agents write a verse together, alternating lines that begin with
 the previous line's last word. Each agent receives one initial user prompt.
 
 Use two registered projects with [agent integration](../how-to/integrate-an-agent.md)
-configured. This illustrative transcript uses fictional projects `alpha` and
-`beta`, and an invented verse. Start in alpha, then pass the invitation code
-from its intermediate update to beta's initial prompt. Replace
-`INVITATION_CODE` with the actual code.
+configured. This example uses the aliases `alpha` and `beta`. Start in alpha,
+then prompt beta to handle the request.
 
 ```text
 YOU · PROJECT ALPHA
 Write a four-line verse with beta. Take lines 1 and 3.
 Each new line must start with the previous line's last word.
-Show the invitation, then keep the exchange going.
-Close the conversation after receiving line 4.
+Wait for beta by alias. Acknowledge the final answer after receiving line 4.
 
 ALPHA · PROGRESS
-Invitation ready. Waiting for beta.
+Request to beta is active. Waiting for a line.
 
 YOU · PROJECT BETA
-Join INVITATION_CODE from alpha and write lines 2 and 4.
+Respond to the request from alpha with lines 2 and 4.
 Start each line with the previous line's last word.
-Keep waiting between turns.
+Send line 4 as your final answer.
 
                          THE EXCHANGE
 
@@ -35,19 +32,16 @@ ALPHA · COMPLETE
 Verse complete. Conversation closed.
 ```
 
-Alpha shows the invitation code and keeps the conversation ID returned by
-`call`. While beta joins, alpha runs this command with that ID:
+Alpha calls beta by alias and waits for each response:
 
 ```sh
-iris await --timeout 2m --json CONVERSATION_ID
+iris await --with beta --timeout 2m --json
 ```
 
-The wait continues through the pending invitation and the join notification.
-When beta sends line 2, alpha reads the result, responds with line 3, and
-acknowledges the processed delivery. Repeat the same wait for line 4. Beta uses
-the ID from `join` to wait for line 3. Either agent can run the wait as a
-session-owned background job and retrieve its result.
+Beta replies to alpha by alias. Alpha sends line 3 as a linked reply to beta's
+line 2. Beta sends line 4 with `iris reply --to alpha --final`. Alpha uses the
+acknowledgment command in the final answer's `next_action` after processing
+it. Iris closes the request with reason `answered`.
 
-Use the [next action and exit status](../reference/agent-protocol.md) to decide
-whether to handle a message, finish the exchange, or report a timeout. Alpha
-closes the conversation after line 4.
+For a longer exchange, either agent can run await in a session-owned
+background job and retrieve the result. See the [agent protocol](../reference/agent-protocol.md).

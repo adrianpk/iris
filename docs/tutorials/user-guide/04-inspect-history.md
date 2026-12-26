@@ -1,7 +1,7 @@
 # Inspect and retain history
 
-Goal: inspect and export the conversation, then close it while preserving
-history. With the workers stopped, use the variables from earlier chapters:
+Goal: inspect and export the answered request while preserving history. Use
+the variables from the [request tutorial](02-connect-projects.md):
 
 ```sh
 iris conversations --project "$demo/alpha" --json
@@ -9,11 +9,11 @@ iris search --project "$demo/alpha" --text 'Accepted format' --json
 iris dump --project "$demo/alpha" --format text "$conversation" > "$demo/transcript.txt"
 iris dump --project "$demo/alpha" --format json "$conversation" > "$demo/transcript.json"
 jq -e '.schema_version == 1 and (.messages | length) >= 2' "$demo/transcript.json"
-iris close --project "$demo/alpha" --json "$conversation"
 iris show --project "$demo/alpha" --json "$conversation"
 ```
 
-Expect ordered messages and a closed conversation in the last result. Inspection
+Expect ordered messages and a closed conversation with reason `answered` in
+the last result. Inspection
 and export do not acknowledge processing, renew inactivity or import history
 into an agent. `show` is paged; `dump` emits a complete frozen transcript or
 fails with no partial successful stdout. Use `--all-projects` explicitly for

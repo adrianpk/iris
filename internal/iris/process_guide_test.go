@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// The published invitation and history chapters run unchanged against the actual binary.
+// The published request and history chapters run unchanged against the actual binary.
 func TestProcessUserGuide(t *testing.T) {
 	fixture := newProcessFixture(t, buildProcessBinary(t))
 	fixture.start(t)
@@ -35,7 +35,7 @@ func TestProcessUserGuide(t *testing.T) {
 	}
 
 	result := decodeProcessJSON[historyShow](t, data)
-	if result.Conversation.State != "closed" || result.Conversation.Ordinal != 1 || len(result.Messages) != 3 {
+	if result.Conversation.State != "closed" || result.Conversation.Ordinal != 1 || result.Conversation.TerminalReason != "answered" || len(result.Messages) != 3 {
 		t.Fatalf("guide result=%+v", result)
 	}
 }

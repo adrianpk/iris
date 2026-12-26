@@ -6,6 +6,10 @@ All notable changes to Iris are documented here.
 
 ### Added
 
+- Call registered projects directly by alias. Send a final reply and let Iris
+  close the request when the requester acknowledges it. Use discussion mode
+  for exchanges that should remain open.
+
 - Wait for Iris messages with `iris await`, including while an invitation is
   pending. Set a deadline, stream events, and follow the next command in JSON
   responses.

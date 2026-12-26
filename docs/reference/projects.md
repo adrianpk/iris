@@ -31,7 +31,10 @@ preserve identity and history labels; they never merge identities or silently
 associate a moved repository. Concurrent aliases and paths are unique in SQLite.
 
 `call --to SELECTOR --topic TEXT` accepts registered IDs/paths/aliases or reserves
-a valid unknown alias. Content comes from `--message`, `--file` or stdin. Topic
+a valid unknown alias. A registered recipient participates immediately in an
+active conversation. An unregistered recipient gets a pending invitation.
+New calls default to request mode. Use `--mode discussion` for an open-ended
+exchange. Content comes from `--message`, `--file` or stdin. Topic
 is nonempty UTF-8 up to 256 bytes; body is nonempty UTF-8 up to 256 KiB and must
 fit the encoded wire limit. An optional idempotency key is scoped to the caller.
 Identical retries preserve the conversation; changed content conflicts.

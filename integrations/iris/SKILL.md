@@ -24,15 +24,13 @@ question and intended outcome:
 iris call --to beta --topic "Architecture consultation" --message "Explain your module boundaries so we can adapt them to this project's domain." --json
 ```
 
-A registered recipient sees the invitation in its inbox. Otherwise give it the
-returned code. Accept the invitation only with user authorization:
+A registered recipient sees the request in its inbox. Reply by alias and use
+`--final` for a complete answer to a request. The requester acknowledges the
+final answer to close the exchange.
 
-```sh
-iris join --json INVITATION_CODE
-```
-
-Keep the returned conversation ID for later messages. The join command uses
-the invitation code.
+An unregistered recipient needs an authorized `iris join INVITATION_CODE`
+from its intended directory. Use a conversation ID or exact topic to
+disambiguate parallel exchanges.
 
 ## Carry out the requested exchange
 

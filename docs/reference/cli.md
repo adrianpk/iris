@@ -19,19 +19,20 @@ transcripts. See [history](history.md) for both forms.
 | `projects list` | Registry page with `--limit` and `--cursor`. |
 | `projects rename ID` | Required `--name`; keep stable identity and historical labels. |
 | `projects relocate ID` | Required `--path`; deliberately bind a moved canonical directory. |
-| `call` | Required `--to`, `--topic`; `--message`, `--file` or stdin body; optional `--project`, `--idempotency-key`. |
+| `call` | Required `--to`, `--topic`; `--message`, `--file` or stdin body; optional `--project`, `--idempotency-key`, `--mode request` or `--mode discussion`. |
 | `join CODE` | Accept the intended recipient's invitation; optional `--project`. |
-| `close ID` | Idempotent terminal transition; optional `--project`. |
+| `close ID` | Close explicitly; also accepts `--with ALIAS` and exact `--topic`. |
 | `send ID` | Body input as for call; optional `--project`, `--to`, `--kind`, `--reply-to`, `--correlation-id`, `--idempotency-key`. |
+| `reply [ID]` | Select `--to ALIAS` with optional `--topic`, or supply an ID. Use `--final`, `--status`, or an ordinary reply. |
 | `receive ID` | `--project`, `--consumer`, `--wait`, `--limit`, `--cursor`, `--retained`; reading leaves acknowledgments unchanged. |
-| `await ID` | `--timeout`, `--consumer`, `--project`, `--json`, `--stream`; waits for messages, closure or a real deadline. |
+| `await [ID]` | Select `--with ALIAS` with optional exact `--topic`, or supply an ID. `--timeout`, `--consumer`, `--project`, `--json`, `--stream`; waits for messages, closure or a real deadline. |
 | `inbox` | Actionable items for `--project` and `--consumer`; output with `--brief` or `--json`. |
 | `hook HOST EVENT` | Read event JSON from stdin and surface the inbox to Codex or Claude Code. |
 | `ack ID` | Required `--message-id`, optional `--project` and `--consumer`; ordered processing acknowledgment. |
 | `conversations` | Scoped history with common filters below; all lifecycle states by default; `--active` selects pending/active. |
 | `search` | Scoped retained history with literal `--text` and common filters. |
-| `show [ID]` | Metadata and bounded ordered messages; requires ID or `--pair` plus `--ordinal`. |
-| `dump [ID]` | Complete frozen `--format text|json`; ID or `--pair` plus `--ordinal`; project/all-project scope. |
+| `show [ID]` | Metadata and bounded ordered messages; select ID, `--with ALIAS`, or `--pair` plus `--ordinal`. |
+| `dump [ID]` | Complete frozen `--format text|json`; ID or `--pair` plus `--ordinal`; project/all-project scope; also accepts `--with ALIAS` for the current project. |
 | `stats` | Project counts or explicit `--all-projects`; logical SQLite page allocation is service-wide. |
 | `prune` | Bare or `--dry-run` previews; scope, `--conversation`, `--state` and `--before` select eligible history. |
 | `prune --confirm TOKEN` | Confirm the exact preview; cannot add new selection flags. |
@@ -49,7 +50,7 @@ selection rules. Times use RFC3339. Cursor filters/scope must match the page
 that issued them. `show` and `dump` cannot guess an ordinal without a pair.
 
 The private operation groups are `projects.register`, `projects.list`,
-`projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `receive`,
+`projects.rename`, `projects.relocate`, `call`, `join`, `close`, `send`, `reply`, `receive`,
 `ack`, `await`, `inbox`, `conversations`, `search`, `show`, `stats`, `dump.open`, `dump.page`,
 `dump.close`, `prune.preview` and `prune.confirm`. Bridge owner RPCs are an
 internal authority boundary: `bridge.claim`, `bridge.status`, `bridge.stop`,
@@ -60,6 +61,16 @@ owner tokens and pending result bodies are not public status fields.
 See [projects](projects.md), [delivery](delivery.md), [history](history.md),
 [lifecycle](lifecycle.md), [bridge](bridge.md), and [runtime](runtime.md) for typed
 parameters, defaults, bounds, durability and error behavior.
+
+## Alias selection
+
+`await`, `close`, `show` and `dump` accept `--with ALIAS`. Use `reply --to
+ALIAS` to select the same scope when sending a reply. All select the open
+conversation for that registered project and peer. `--topic` narrows the
+selection by exact, case-sensitive equality. Ambiguity returns
+`ambiguous_conversation` with IDs, pair ordinals and topics under
+`error.candidates`. A missing match returns `no_conversation` with a
+`reopen` action. Use an ID to select retained history.
 
 ## Inbox and host events
 

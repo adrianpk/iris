@@ -29,30 +29,43 @@ writing a four-line verse, taking turns after one initial prompt per agent.
 
 ## Start a conversation
 
-From the intended root of project `alpha`, register the project and invite
-`beta` with a topic and initial request:
+Register both project roots once:
 
 ```sh
-iris projects register
+iris projects register --name alpha /path/to/alpha
+iris projects register --name beta /path/to/beta
+```
+
+From alpha, send a request by alias:
+
+```sh
 iris call --to beta --topic "Accepted format" --message "Which format is accepted?"
 ```
 
-Iris returns the invitation code, conversation ID, and readable label. From the
-root of project `beta`, join using the printed code. Replace this illustrative
-code with the actual invitation:
+From beta, send the final answer:
 
 ```sh
-iris join amber-otter-river
+iris reply --to alpha --final --message "JSON is accepted."
 ```
 
-Joining validates the expected recipient and returns the topic and initial
-request immediately. The user carries the code; Iris carries the technical
-context. A new call creates an independent conversation unless an explicit
-idempotency key identifies a retry.
+From alpha, wait for the answer:
+
+```sh
+iris await --with beta --timeout 2m --json
+```
+
+After processing the final answer, follow its acknowledgment command in
+`next_action`. Iris closes the request with reason `answered`. See the
+[request tutorial](docs/tutorials/user-guide/02-connect-projects.md) for a
+runnable example.
+
+Use `call --mode discussion` for open-ended conversations. Calling an alias
+whose directory is unregistered still returns an invitation code. The recipient
+runs `iris join CODE` from its intended root.
 
 ## Exchange messages
 
-After joining, either participant can send and receive messages using the
+In an active conversation, either participant can send and receive messages using the
 conversation ID:
 
 ```sh
@@ -134,8 +147,8 @@ next prompt. For a manual check, run `iris inbox --brief` from your project.
 The guide also covers project instructions and the importable
 [Iris skill](integrations/iris/SKILL.md).
 
-Start one foreground worker in each joined project when automatic exchange is
-needed:
+For headless processing, start one foreground worker in each participating
+project:
 
 ```sh
 iris bridge start CONVERSATION_ID

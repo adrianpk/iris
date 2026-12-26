@@ -23,6 +23,9 @@ boundaries; they fail rather than skip missing prerequisites.
 | 13. Await and retry | Pending waits survive join and reconnect after a daemon restart; bounds, expiry, authorization and ordered acknowledgment hold. | `TestAwaitPendingExpiration`, `TestAwaitLeadingSystemOnly`, `TestProcessAwaitRestart`, `TestProcessAwaitTimeoutAndStream` | `make verify`, `make test-integration` |
 | 14. Stream and waiter visibility | The stream emits one record per message and timeout, and a Stop reminder is suppressed by an active waiter. | `TestAwaitStopWaiter`, `TestProcessAwaitTimeoutAndStream` | `make verify`, `make test-integration` |
 | 15. Next actions | Success and error actions identify the next step without passing peer text as an argument. | `TestNextActionContracts`, `TestAwaitUsageErrorAction` | `make verify` |
+| 16. Direct calls and aliases | Registered peers receive active requests, reserved recipients can still join, exact topics disambiguate, and missing matches fail. | `TestJoinReservedRecipient`, `TestProcessAliasAmbiguity`, `TestProcessAliasRequest`, `TestProcessHandshake` | `make verify`, `make test-integration` |
+| 17. Request completion | Status and final semantics, ordered reply acknowledgment, follow-ups and concurrent acknowledgments. | `TestRequestReopensBeforeAcknowledgment`, `TestRequestConcurrentFinalAcknowledgment`, `TestRequestReplyKindsAndOrdering`, `TestReplyOutOfOrderAndRetry`, `TestProcessAliasRequest` | `make verify`, `make test-integration` |
+| 18. Compatibility | A v1 store upgrades without losing replies, cursors, bridge references or terminal history. The primary User Guide runs against the actual binary. | `TestExchangeMigrationFromV1`, `TestProcessUserGuide`, `TestProcessHandshake` | `make verify`, `make test-integration` |
 
 `make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning

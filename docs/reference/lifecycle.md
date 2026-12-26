@@ -37,11 +37,13 @@ with a maximum 30-second recheck for clock changes. Cancellation stops the
 owned maintenance loop. A maintenance failure stops service rather than
 continuing without expiration.
 
-A terminal transition sets its timestamp once and commits one system event
+A terminal transition sets its timestamp and reason once and commits one system event
 and bridge shutdown requests together. Receivers wake after commit. Idle
 bridges stop through that notification; an active turn observes the stop at
 its five-second ownership renewal. Repeated closure cannot reset retention.
-A clock moving backward cannot reactivate a terminal conversation.
+A clock moving backward cannot reactivate a terminal conversation. A request
+closes with reason `answered` when the requester acknowledges the latest final
+answer. A follow-up before acknowledgment keeps the request open.
 
 ## Preview and confirmation
 
