@@ -5,7 +5,7 @@ Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
 Branch: `feat/slice-2-iris-await-next-action`
-PR: pending
+PR: [#12](https://forge.adrianpk.com/adrianpk/iris/pulls/12)
 
 ## Purpose
 
