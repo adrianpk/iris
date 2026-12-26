@@ -24,19 +24,19 @@ func (app *App) runDump(ctx context.Context, args []string) error {
 	flags.BoolVar(&options.params.AllProjects, "all-projects", false, "inspect all projects explicitly")
 	flags.StringVar(&options.pair, "pair", "", "two project selectors separated by a comma")
 	flags.Int64Var(&options.params.Ordinal, "ordinal", 0, "ordinal within the selected pair")
-	flags.StringVar(&options.format, "format", "text", "text or json")
+	flags.StringVar(&options.format, "format", "text", "text, json or chat")
 	flags.BoolVar(&options.json, "json", false, "emit a JSON result envelope")
 
 	if err := flags.Parse(args); err != nil {
-		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json]\n       iris dump --with <alias> [--topic <text>] [--format text|json]\n")
+		return app.flagError(err, "Usage: iris dump [--project <selector>|--all-projects] [--format text|json|chat] [--json] <id>\n       iris dump [scope] --pair <first,second> --ordinal <number> [--format text|json|chat]\n       iris dump --with <alias> [--topic <text>] [--format text|json|chat]\n")
 	}
 
 	if err := options.showOperand(flags); err != nil {
 		return err
 	}
 
-	if options.format != "text" && options.format != "json" {
-		return &usageError{message: "dump format must be text or json"}
+	if options.format != "text" && options.format != "json" && options.format != "chat" {
+		return &usageError{message: "dump format must be text, json or chat"}
 	}
 
 	if options.json {

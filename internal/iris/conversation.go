@@ -48,6 +48,7 @@ type conversation struct {
 	InvitationCode      string        `json:"invitation_code"`
 	InvitationExpiresAt time.Time     `json:"invitation_expires_at"`
 	InitialMessage      message       `json:"initial_message"`
+	WatchArgv           []string      `json:"watch_argv,omitempty"`
 }
 
 func milliseconds(value int64) time.Time {

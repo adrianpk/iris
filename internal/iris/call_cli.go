@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 type callOptions struct {
@@ -156,7 +157,12 @@ func (app *App) printConversation(reply response, jsonOutput bool) error {
 		invitation = "Invitation: " + value.InvitationCode + "\n"
 	}
 
-	_, err := fmt.Fprintf(app.stdout, "%s\nID: %s\nState: %s\nMode: %s\n%sTopic: %s\nInitial message from %s:\n%s\n", value.Label, value.ID, value.State, value.Mode, invitation, value.Topic, value.InitialMessage.SenderAlias, value.InitialMessage.Body)
+	watch := ""
+	if len(value.WatchArgv) != 0 {
+		watch = "Watch: " + strings.Join(value.WatchArgv, " ") + "\n"
+	}
+
+	_, err := fmt.Fprintf(app.stdout, "%s\nID: %s\nState: %s\nMode: %s\n%s%sTopic: %s\nInitial message from %s:\n%s\n", value.Label, value.ID, value.State, value.Mode, invitation, watch, value.Topic, value.InitialMessage.SenderAlias, value.InitialMessage.Body)
 
 	return err
 }

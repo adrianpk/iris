@@ -50,8 +50,11 @@ func spoolDump(ctx context.Context, cfg config, snapshot dumpSnapshot, options d
 }
 
 func writeDumpHeader(out io.Writer, snapshot dumpSnapshot, options dumpCLIOptions) error {
-	if options.format == "text" {
+	switch options.format {
+	case "text":
 		return writeDumpTextHeader(out, snapshot)
+	case "chat":
+		return nil
 	}
 
 	if options.json {
@@ -112,7 +115,7 @@ func writeDumpMessages(out io.Writer, messages []message, after int64, snapshot 
 			return after, problem("internal_error", "export message order does not match its snapshot")
 		}
 
-		if err := writeDumpMessage(out, value, after, format); err != nil {
+		if err := writeDumpMessage(out, value, after, snapshot.Participants, format); err != nil {
 			return after, err
 		}
 
@@ -122,8 +125,11 @@ func writeDumpMessages(out io.Writer, messages []message, after int64, snapshot 
 	return after, nil
 }
 
-func writeDumpMessage(out io.Writer, value message, after int64, format string) error {
-	if format == "text" {
+func writeDumpMessage(out io.Writer, value message, after int64, participants []participant, format string) error {
+	switch format {
+	case "chat":
+		return writeChatEvent(out, newChatEvent(value, participants))
+	case "text":
 		if _, err := fmt.Fprintf(out, "[%d] %s %s (%s) message=%s\n", value.Sequence, value.CreatedAt.Format(time.RFC3339Nano), value.SenderAlias, value.Kind, value.ID); err != nil {
 			return err
 		}
@@ -150,7 +156,7 @@ func writeDumpMessage(out io.Writer, value message, after int64, format string) 
 }
 
 func writeDumpFooter(out io.Writer, options dumpCLIOptions) error {
-	if options.format == "text" {
+	if options.format != "json" {
 		return nil
 	}
 

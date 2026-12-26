@@ -116,6 +116,9 @@ func (s *store) call(ctx context.Context, params callParams) (conversation, erro
 		}
 
 		result, err = readConversation(ctx, tx, id)
+		if err == nil {
+			result.WatchArgv = watchCommand(initiator.ID, id)
+		}
 
 		return err
 	})
