@@ -104,10 +104,12 @@ document on 2026-12-26:
   defense against that is needed. Owner messages do not replace approvals the
   owner gives inside each agent's own session.
 - P3. **Multiplexer typing.** Iris composes the wake line from fixed wording
-  and an Iris-generated command. The default policy requires verified empty
-  draft input before typing. The maintainer approved `multiplexer.wake =
-  "always"` on 2026-12-26 as an explicit opt-in to typing when draft state is
-  unknown. This can mix the wake line with the owner's draft and submit it.
+  and an Iris-generated command. Slice 5 shipped a `"safe"` default that
+  requires a verified empty draft, which Herdr 0.9.5 cannot provide. After
+  delivery the maintainer revised the default to `"always"` (2026-12-26). While
+  agents work, the owner is not typing in their panes, and if a wake line lands
+  on a draft, the owner sees it and decides what to send. `"safe"` and `"off"`
+  remain available as explicit choices.
 - P4. **Request auto-close.** A request-mode conversation closes when the
   requester project acknowledges the responder's final answer, through any of
   its consumers, the first time that happens.
@@ -119,6 +121,17 @@ document on 2026-12-26:
   `iris watch` is the human-readable live view. They are separate commands.
 - P8. **Default mode is `request`** for new calls, the common case. Conversations
   that exist before migration become `discussion`, preserving v1 behavior.
+- P9. **Self-describing CLI** (maintainer decision, 2026-12-26, after delivery).
+  An agent must learn to use Iris ergonomically from `iris --help` alone,
+  without reading the repository. The root help carries the product overview,
+  the agent workflow, the machine contracts and the command index. Every command
+  has complete help. All of it comes from one catalog in code, so it cannot
+  drift from what is implemented. The Diataxis documentation remains the full
+  explanation and states the same recommendations.
+- P10. **Who acts next** (maintainer decision, 2026-12-26, after delivery).
+  `next_action` gains `mode`, following Looper's resolution: `auto` when the
+  agent can proceed by itself, `human` when only the owner can resolve it, and
+  `none` when nothing remains. The change is additive.
 
 ## 5. Behavior
 
@@ -201,11 +214,14 @@ Every success and error envelope of `call`, `join`, `send`, `reply`,
 `receive`, `await`, `ack`, `close` and `inbox --json` carries `next_action`:
 
 ```json
-{"action": "reply", "argv": ["iris", "reply", "--to", "beta", "--message", "<message>"], "reason": "beta sent a request"}
+{"action": "reply", "mode": "auto", "argv": ["iris", "reply", "--to", "beta", "--message", "<message>"], "reason": "beta sent a request"}
 ```
 
 - `action` is one of `wait_for_join`, `await_reply`, `reply`, `ack`, `close`,
   `done`, `reopen` or `none`.
+- `mode` is `auto` (the agent proceeds itself), `human` (only the owner can
+  resolve it: for example, registering the project, starting the service or
+  deciding an approval) or `none` (nothing remains) (P10).
 - `argv` is present when a command applies. It contains only Iris-generated
   identifiers, validated aliases, fixed flags and the literal placeholder
   `<message>`. Topics and bodies never appear in it.
@@ -286,13 +302,12 @@ Until slice 3 adds alias selectors, `argv` uses conversation IDs.
 - An adapter interface detects a supported multiplexer at runtime. Herdr is the
   first adapter; others can be added. When none is detected, behavior is that of
   section 5.5.
-- `multiplexer.wake` defaults to `"safe"`. When an addressed message or terminal
-  event commits, the adapter selects an idle agent in the addressed registered
-  project. Safe wake requires a verified empty draft. Herdr 0.9.5 exposes no
-  such guard, so the default skips pane input and desktop notifications, host
-  hooks and watch tabs remain available. The explicit `"always"` setting
-  submits the fixed wake line despite unknown draft state. Existing draft text
-  may be mixed into the submitted prompt. `"off"` disables pane wake. Wakes
+- `multiplexer.wake` defaults to `"always"` (P3). When an addressed message or
+  terminal event commits, the adapter selects an idle agent in the addressed
+  registered project and submits the fixed wake line. A draft the owner was
+  typing in that pane may be submitted together with it; the owner sees it and
+  acts. `"safe"` submits only after verifying an empty draft, which Herdr 0.9.5
+  cannot do, so with it the pane is never typed in. `"off"` disables pane wake. Wakes
   are limited to one per conversation and recipient project in 30 seconds.
 - `watch.auto_open` (default false): when a conversation of a registered project
   starts, the adapter opens a pane or tab running `iris watch ID`, titled with the
@@ -355,11 +370,13 @@ the owner delivers the item.
 | AC12 | The v1 ID-based workflow, including invitation codes for unregistered recipients and conversations migrated from schema version 1, passes unchanged. |
 | AC13 | `iris watch` follows a live exchange without changing any consumer cursor or inactivity time, escapes control sequences from bodies, and exits after closure. `dump --format chat` renders the same transcript. |
 | AC14 | With `notifications.desktop` enabled, a delivered message runs the notifier with Iris-composed text. A missing notifier does not fail delivery. With the setting disabled, nothing runs. |
-| AC15 | With a fake Herdr interface that cannot verify an empty draft, the default submits no pane input. With explicit `multiplexer.wake = "always"`, the fixed wake line goes only to an idle agent in the addressed registered project, with per-conversation and recipient rate limiting. With no multiplexer, pane input is skipped and desktop notifications remain available. |
+| AC15 | With a fake Herdr interface and the default configuration, the fixed wake line goes only to an idle agent in the addressed registered project, with per-conversation and recipient rate limiting. With `"safe"` and no empty-draft guard, or with `"off"`, no pane input is submitted. With no multiplexer, pane input is skipped and desktop notifications remain available. |
 | AC16 | `iris say` delivers kind `owner` to both participants. `send --kind owner` and `reply` cannot produce it. The trust reference describes it as a provenance label under the single-user usage model. |
 | AC17 | With `watch.auto_open` and the fake adapter, a new conversation opens one watch pane titled with the pair, and the pane ends when the conversation closes. |
 | AC18 | A real Codex session and a real Claude Code session, each in a plain terminal, complete a request-mode exchange. The owner types no identifier or code; with desktop notification as the only owner signal, the conversation ends closed with reason `answered`. This is recorded as live acceptance evidence. |
 | AC19 | Each slice's PR updates the affected Diataxis pages, README and changelog. `make docs-check` and `make contracts-check` pass with all relative links resolving. |
+| AC20 | `iris --help`, `iris help` and a bare `iris` print the overview, agent workflow, machine contracts and an index of every dispatched command. `iris COMMAND --help` and `iris help COMMAND` print that command's usage, description and every flag with its default. A Go test fails when a dispatched command, flag, `next_action` action or mode is missing from the help. |
+| AC21 | Every `next_action` carries `mode`: `auto` for agent-runnable steps, `human` for an unregistered project, an unreachable service and approval decisions, and `none` for `done` and errors without an applicable step. |
 
 ## 9. Validation
 
@@ -390,7 +407,14 @@ recorded as additional evidence when herdr is available.
 - No `--expects` metadata (P5) and no new `iris config` command; configuration
   stays in `config.json`.
 
-## 11. Open decisions
+## 11. Post-delivery addendum
+
+After `iris-ergonomics` closed, the maintainer decided P3's revised default and
+P9–P10 (2026-12-26). They are implemented directly on `dev` as unsliced
+follow-up work, with AC15 updated and AC20–AC21 added. The Diataxis pages,
+README and changelog are updated in the same change.
+
+## 12. Open decisions
 
 - OD1 (settled by the maintainer on 2026-12-26). Herdr 0.9.5 reports pane
   identity and working directory and supports prompt submission and tab
