@@ -1,6 +1,6 @@
 # Slice 5: Multiplexer and Owner Input
 
-Status: reviewing
+Status: delivered
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -64,6 +64,9 @@ inside the same-user trust boundary.
 - [Slice 5 ticket](../../../ticket/ready/20261226165018-iris-multiplexer-owner.md)
 
 ## Validation
+
+All five checks passed through Looper at clean PR head
+`5f0a75a895f6238bb0874cdd492ab18b1f0314d1`, merged into `dev` through PR #15.
 
 - Pass: `make verify`
 - Pass: `make docs-check`
