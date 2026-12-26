@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"slices"
 )
 
 const rootHelp = `Usage: iris <command> [options]
@@ -147,8 +148,8 @@ func (app *App) runStats(ctx context.Context, args []string) error {
 	return app.printStatistics(result)
 }
 
-func (app *App) reportError(err error, jsonOutput bool) error {
-	if !jsonOutput {
+func (app *App) reportError(err error, args []string) error {
+	if !jsonErrors(args) {
 		_, writeErr := fmt.Fprintln(app.stderr, err)
 
 		return writeErr
@@ -159,7 +160,18 @@ func (app *App) reportError(err error, jsonOutput bool) error {
 		service = &serviceError{Code: "invalid_request", Message: err.Error()}
 	}
 
-	return writeFrame(app.stderr, failure(service.Code, service.Message, service.Retryable), maxResponseBytes)
+	reply := failure(service.Code, service.Message, service.Retryable).withNextAction(args[0])
+
+	return writeFrame(app.stderr, reply, maxResponseBytes)
+}
+
+func jsonErrors(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+
+	return slices.Contains(args, "--json") || slices.Contains(args, "--json=true") ||
+		(args[0] == "await" && (slices.Contains(args, "--stream") || slices.Contains(args, "--stream=true")))
 }
 
 func storageFailure(err error) *serviceError {

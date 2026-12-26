@@ -43,14 +43,14 @@ func (s *store) statistics(ctx context.Context) (statistics, error) {
 
 func (s *store) handle(ctx context.Context, req request) response {
 	if req.Protocol == "" || req.Operation == "" {
-		return failure("invalid_request", "protocol and operation are required", false)
+		return failure("invalid_request", "protocol and operation are required", false).withNextAction(req.Operation)
 	}
 
 	if req.Protocol != protocolVersion {
-		return failure("unsupported_protocol", "expected iris/v1", false)
+		return failure("unsupported_protocol", "expected iris/v1", false).withNextAction(req.Operation)
 	}
 
-	return s.dispatch(ctx, req)
+	return s.dispatch(ctx, req).withNextAction(req.Operation)
 }
 
 func (s *store) dispatch(ctx context.Context, req request) response {

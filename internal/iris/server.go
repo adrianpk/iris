@@ -76,11 +76,19 @@ func rejectBusy(connection net.Conn) (resultErr error) {
 		return err
 	}
 
-	if _, err := readFrame(connection, maxRequestBytes); err != nil {
+	data, err := readFrame(connection, maxRequestBytes)
+	if err != nil {
 		return err
 	}
 
-	return writeFrame(connection, failure("server_busy", "connection limit reached", true), maxResponseBytes)
+	var req request
+
+	reply := failure("server_busy", "connection limit reached", true)
+	if err := decodeJSON(data, &req); err == nil {
+		reply = reply.withNextAction(req.Operation)
+	}
+
+	return writeFrame(connection, reply, maxResponseBytes)
 }
 
 func (s *server) connection(ctx context.Context, connection net.Conn) (resultErr error) {
@@ -141,7 +149,7 @@ func (s *server) respond(ctx context.Context, connection net.Conn, req request) 
 	reply := s.handle(ctx, req)
 	if err := writeFrame(connection, reply, maxResponseBytes); err != nil {
 		if errors.Is(err, errFrameLimit) {
-			return writeFrame(connection, failure("limit_exceeded", "response exceeds wire limit", false), maxResponseBytes)
+			return writeFrame(connection, failure("limit_exceeded", "response exceeds wire limit", false).withNextAction(req.Operation), maxResponseBytes)
 		}
 
 		return err

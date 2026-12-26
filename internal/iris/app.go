@@ -33,14 +33,18 @@ func (app *App) Run(ctx context.Context, args []string) int {
 	}
 
 	if err := app.run(ctx, args); err != nil {
-		if writeErr := app.reportError(err, slices.Contains(args, "--json") || slices.Contains(args, "--json=true")); writeErr != nil {
-			return 1
-		}
-
-		return exitCode(err)
+		return app.commandError(err, args)
 	}
 
 	return 0
+}
+
+func (app *App) commandError(err error, args []string) int {
+	if writeErr := app.reportError(err, args); writeErr != nil {
+		return 1
+	}
+
+	return exitCode(err)
 }
 
 func (app *App) run(ctx context.Context, args []string) error {

@@ -31,13 +31,7 @@ type inboxItem struct {
 	Statuses       int             `json:"statuses"`
 	Invitation     bool            `json:"invitation"`
 	TerminalState  string          `json:"terminal_state,omitempty"`
-	NextAction     inboxNextAction `json:"next_action"`
-}
-
-type inboxNextAction struct {
-	Action string   `json:"action"`
-	Argv   []string `json:"argv"`
-	Reason string   `json:"reason"`
+	NextAction     nextAction `json:"next_action"`
 }
 
 func (s *store) inbox(ctx context.Context, params inboxParams) (inboxSummary, error) {
@@ -126,19 +120,19 @@ func (s *store) readInbox(ctx context.Context, tx *sql.Tx, projectID, consumer s
 	return rows.Err()
 }
 
-func (item inboxItem) action(projectID, code string) inboxNextAction {
+func (item inboxItem) action(projectID, code string) nextAction {
 	if item.Invitation {
-		return inboxNextAction{"wait_for_join", []string{"iris", "join", "--project", projectID, code}, "An invitation is ready to join."}
+		return nextAction{"wait_for_join", []string{"iris", "join", "--project", projectID, code}, "An invitation is ready to join."}
 	}
 
 	argv := []string{"iris", "receive", "--project", projectID, "--consumer", inboxConsumer, "--wait", "0"}
 	if item.TerminalState != "" {
 		argv = append(argv, "--retained", item.ConversationID)
 
-		return inboxNextAction{"ack", argv, "Read the retained deliveries before acknowledging the terminal notice."}
+		return nextAction{"ack", argv, "Read the retained deliveries before acknowledging the terminal notice."}
 	}
 
-	return inboxNextAction{"reply", append(argv, item.ConversationID), "Read the addressed messages before handling them."}
+	return nextAction{"reply", append(argv, item.ConversationID), "Read the addressed messages before handling them."}
 }
 
 func (summary inboxSummary) brief() string {

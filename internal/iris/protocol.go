@@ -28,6 +28,7 @@ type response struct {
 	OK            bool            `json:"ok"`
 	Result        json.RawMessage `json:"result,omitempty"`
 	Error         *serviceError   `json:"error,omitempty"`
+	NextAction    *nextAction     `json:"next_action,omitempty"`
 }
 
 type serviceError struct {
