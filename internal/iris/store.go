@@ -14,6 +14,7 @@ import (
 
 type store struct {
 	desktop         *desktopNotifier
+	multiplexer     *multiplexerWorker
 	db              *sql.DB
 	now             func() time.Time
 	makeCode        func() (string, error)
@@ -98,6 +99,7 @@ func (s *store) write(ctx context.Context, apply func(*sql.Tx) error) (resultErr
 	err = apply(tx)
 
 	notices := s.desktop.take(tx)
+	muxEvents := s.multiplexer.take(tx)
 
 	if err != nil {
 		return err
@@ -108,6 +110,7 @@ func (s *store) write(ctx context.Context, apply func(*sql.Tx) error) (resultErr
 	}
 
 	s.desktop.dispatch(notices)
+	s.multiplexer.dispatch(muxEvents)
 
 	return nil
 }

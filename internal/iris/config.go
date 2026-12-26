@@ -20,6 +20,8 @@ type config struct {
 }
 
 type settings struct {
+	Multiplexer           multiplexerSettings  `json:"multiplexer"`
+	Watch                 watchSettings        `json:"watch"`
 	Notifications         notificationSettings `json:"notifications"`
 	Lifecycle             lifecyclePolicy      `json:"lifecycle"`
 	SchemaVersion         int                  `json:"schema_version"`
@@ -133,6 +135,10 @@ func (s settings) validate() error {
 
 	if s.RequestTimeoutSeconds < 1 || s.RequestTimeoutSeconds > 60 {
 		return fmt.Errorf("request_timeout_seconds must be between 1 and 60")
+	}
+
+	if err := s.Multiplexer.validate(); err != nil {
+		return err
 	}
 
 	return s.Lifecycle.validate()

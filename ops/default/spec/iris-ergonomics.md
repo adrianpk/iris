@@ -103,11 +103,11 @@ document on 2026-12-26:
   authentication: under MD3 every process of the user can run `say`, and no
   defense against that is needed. Owner messages do not replace approvals the
   owner gives inside each agent's own session.
-- P3. **Multiplexer typing.** Iris composes the typed line itself from fixed
-  wording, aliases and commands, so it is predictable and short. It is enabled
-  by default whenever a supported multiplexer is detected and can be disabled
-  in configuration. The practical guard is not typing over text the owner is
-  composing in that pane.
+- P3. **Multiplexer typing.** Iris composes the wake line from fixed wording
+  and an Iris-generated command. The default policy requires verified empty
+  draft input before typing. The maintainer approved `multiplexer.wake =
+  "always"` on 2026-12-26 as an explicit opt-in to typing when draft state is
+  unknown. This can mix the wake line with the owner's draft and submit it.
 - P4. **Request auto-close.** A request-mode conversation closes when the
   requester project acknowledges the responder's final answer, through any of
   its consumers, the first time that happens.
@@ -286,14 +286,14 @@ Until slice 3 adds alias selectors, `argv` uses conversation IDs.
 - An adapter interface detects a supported multiplexer at runtime. Herdr is the
   first adapter; others can be added. When none is detected, behavior is that of
   section 5.5.
-- `multiplexer.wake` (default true when an adapter is detected, P3): when an addressed message or terminal
-  event commits for project B, the adapter finds panes whose working directory
-  resolves to B's registered root through the multiplexer itself. It types one
-  fixed line, for example `Iris: 1 message from alpha; run: iris await --with alpha`.
-  Iris stores no project-to-pane mapping. The adapter types only into panes that
-  the multiplexer identifies as agent panes, and never into a pane with
-  unsubmitted input when the multiplexer can report it. The same wake is not
-  repeated within 30 seconds.
+- `multiplexer.wake` defaults to `"safe"`. When an addressed message or terminal
+  event commits, the adapter selects an idle agent in the addressed registered
+  project. Safe wake requires a verified empty draft. Herdr 0.9.5 exposes no
+  such guard, so the default skips pane input and desktop notifications, host
+  hooks and watch tabs remain available. The explicit `"always"` setting
+  submits the fixed wake line despite unknown draft state. Existing draft text
+  may be mixed into the submitted prompt. `"off"` disables pane wake. Wakes
+  are limited to one per conversation and recipient project in 30 seconds.
 - `watch.auto_open` (default false): when a conversation of a registered project
   starts, the adapter opens a pane or tab running `iris watch ID`, titled with the
   pair (not the topic). The pane exits when the conversation closes. Without an
@@ -355,7 +355,7 @@ the owner delivers the item.
 | AC12 | The v1 ID-based workflow, including invitation codes for unregistered recipients and conversations migrated from schema version 1, passes unchanged. |
 | AC13 | `iris watch` follows a live exchange without changing any consumer cursor or inactivity time, escapes control sequences from bodies, and exits after closure. `dump --format chat` renders the same transcript. |
 | AC14 | With `notifications.desktop` enabled, a delivered message runs the notifier with Iris-composed text. A missing notifier does not fail delivery. With the setting disabled, nothing runs. |
-| AC15 | With the multiplexer adapter detected (wake enabled by default) and a fake herdr interface, a message to `beta` types the fixed wake line only into the agent pane whose working directory is in `beta`'s root. With no multiplexer, nothing is typed and the notification path still works. |
+| AC15 | With a fake Herdr interface that cannot verify an empty draft, the default submits no pane input. With explicit `multiplexer.wake = "always"`, the fixed wake line goes only to an idle agent in the addressed registered project, with per-conversation and recipient rate limiting. With no multiplexer, pane input is skipped and desktop notifications remain available. |
 | AC16 | `iris say` delivers kind `owner` to both participants. `send --kind owner` and `reply` cannot produce it. The trust reference describes it as a provenance label under the single-user usage model. |
 | AC17 | With `watch.auto_open` and the fake adapter, a new conversation opens one watch pane titled with the pair, and the pane ends when the conversation closes. |
 | AC18 | A real Codex session and a real Claude Code session, each in a plain terminal, complete a request-mode exchange. The owner types no identifier or code; with desktop notification as the only owner signal, the conversation ends closed with reason `answered`. This is recorded as live acceptance evidence. |
@@ -392,10 +392,10 @@ recorded as additional evidence when herdr is available.
 
 ## 11. Open decisions
 
-- OD1. Herdr's interface for listing panes with their working directory and
-  agent identity, and for typing into a pane, is unverified. Slice 5 starts by
-  verifying it. If herdr cannot report agent panes or pending input, AC15 is
-  narrowed with maintainer agreement before the adapter is implemented.
+- OD1 (settled by the maintainer on 2026-12-26). Herdr 0.9.5 reports pane
+  identity and working directory and supports prompt submission and tab
+  creation. It lacks a reliable empty-draft guard. AC15 uses the approved
+  safe default and explicit `"always"` opt-in.
 - OD2 (notifications, settled in Slice 4). The daemon runs `notify-send` as a
   bounded child under the same user. The installed user unit permits Unix
   sockets, and the user manager can reach the desktop notification service

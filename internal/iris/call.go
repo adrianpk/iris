@@ -163,6 +163,8 @@ func (s *store) callConversationTx(ctx context.Context, tx *sql.Tx, plan callPla
 	}
 
 	s.recordDesktopNotice(ctx, tx, id, "message", initiator.ID)
+	s.recordPaneWake(tx, id, []string{recipient.ID})
+	s.recordWatchTab(tx, creation)
 
 	_, err = tx.ExecContext(ctx, "INSERT INTO call_requests VALUES (?,?,?,?,?)", initiator.ID, plan.params.RequestKey, plan.digest, id, creation.now)
 

@@ -70,13 +70,9 @@ func notifierFixture(t *testing.T, enabled bool) (processFixture, string) {
 
 	fixture.env = append(fixture.env, "PATH="+root, "IRIS_TEST_NOTICE_PATH="+logPath)
 	if enabled {
-		if err := os.MkdirAll(filepath.Dir(fixture.config.configPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-
-		if err := os.WriteFile(fixture.config.configPath, []byte(`{"notifications":{"desktop":true}}`), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		// The fixture PATH contains only notify-send. Requested multiplexer
+		// behavior must leave desktop delivery available without Herdr.
+		writeProcessSettings(t, fixture, `{"notifications":{"desktop":true},"multiplexer":{"wake":"always"},"watch":{"auto_open":true}}`)
 	}
 
 	return fixture, logPath

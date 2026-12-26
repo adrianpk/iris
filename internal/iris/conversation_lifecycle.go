@@ -60,6 +60,7 @@ func (s *store) finishWithReason(ctx context.Context, tx *sql.Tx, value *lifecyc
 	}
 
 	s.recordDesktopNotice(ctx, tx, value.id, state, "")
+	s.recordTerminalPaneWake(ctx, tx, value.id)
 
 	value.state, value.reason = state, reason
 
@@ -114,4 +115,25 @@ func requireJoinedParticipant(ctx context.Context, tx *sql.Tx, id, projectID str
 	}
 
 	return nil
+}
+
+func (s *store) recordTerminalPaneWake(ctx context.Context, tx *sql.Tx, id string) {
+	if s.multiplexer == nil || !s.multiplexer.wake {
+		return
+	}
+
+	participants, err := readParticipants(ctx, tx, id)
+	if err != nil {
+		return
+	}
+
+	var recipients []string
+
+	for _, participant := range participants {
+		if participant.JoinedAt != nil {
+			recipients = append(recipients, participant.ProjectID)
+		}
+	}
+
+	s.recordPaneWake(tx, id, recipients)
 }
