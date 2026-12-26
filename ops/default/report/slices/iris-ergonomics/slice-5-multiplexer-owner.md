@@ -5,7 +5,7 @@ Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
 Branch: `feat/slice-5-iris-multiplexer-owner`
-PR: pending
+PR: [#15](https://forge.adrianpk.com/adrianpk/iris/pulls/15)
 
 ## Purpose
 
