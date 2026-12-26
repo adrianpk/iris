@@ -18,7 +18,7 @@ boundaries; they fail rather than skip missing prerequisites.
 | 9. Bridge | Real project-local proof, reply plus durable acknowledgment, lost-result recovery, resumption and idle counts. | `TestBridgeLiveExchange` | `make test-bridge` |
 | 10. Security | Invalid/oversized input, scope/ownership, peer injection, denied approval and private modes. | `TestSecurityPeerInput`, `TestSecurityBridgeScope`, `TestSecurityRecoveryFrames`, `TestBridgeDeclinedRecovery`, `TestSystemdOperation` | `make verify`, `make test-systemd` |
 
-`scripts/check-acceptance.py` checks that every named case exists and belongs
+`make acceptance-check` checks that every named case exists and belongs
 to the stated gate. It checks the coverage map, not runtime success. The owning
 [report](../../ops/default/report/slices/iris-v1/slice-10-acceptance-documentation.md)
 and exact-commit validation ledger record execution results. The complete gate

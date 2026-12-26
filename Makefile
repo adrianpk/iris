@@ -56,10 +56,10 @@ check-package-readmes:
 check: fmt check-go-style test
 
 contracts-check:
-	@python3 scripts/check-contracts.py
+	@$(GO) run ./scripts/iris-check contracts
 
 acceptance-check:
-	@python3 scripts/check-acceptance.py
+	@$(GO) run ./scripts/iris-check acceptance
 
 test-install:
 	@python3 scripts/test-install.py
