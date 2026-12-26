@@ -1,6 +1,6 @@
 # Slice 2: Await and Next Action
 
-Status: reviewing
+Status: delivered
 Delivery set: iris-ergonomics
 Plan: [Iris Agent Ergonomics Plan](../../../plan/iris-ergonomics.md)
 Tracker: [Iris Agent Ergonomics Tracker](../../../tracker/iris-ergonomics.md)
@@ -57,7 +57,8 @@ can leave argv unset so callers can supply that consumer explicitly.
 
 ## Validation
 
-Local slice checks passed.
+All six checks passed through Looper at clean PR head
+`c53da18edcdb98ca93e164d7fb65d34b09734989`, merged into `dev` through PR #12.
 
 - `make verify`
 - `make docs-check`

@@ -14,15 +14,15 @@ Model: [Iris data model](../spec/iris-model.md)
 
 Base branch: `dev`
 
-Active slice: Slice 2, in-progress; await and next action.
+Active slice: Slice 3, in-progress; alias addressing and requests.
 
-Active tasks: T2.1 through T2.4.
+Active tasks: T3.1 through T3.4.
 
 Execution gate: authorized by the maintainer on 2026-12-26 for Looper
 execution. Startup requires the committed and pushed artifacts and a passing
 preflight.
 
-Progress: 1 of 5 slices delivered; 4 of 20 tasks completed.
+Progress: 2 of 5 slices delivered; 8 of 20 tasks completed.
 
 ## Entry conditions
 
@@ -41,8 +41,8 @@ Progress: 1 of 5 slices delivered; 4 of 20 tasks completed.
 | Slice | Short Name | Status | Branch | Expected PR title | PR | Report |
 | --- | --- | --- | --- | --- | --- | --- |
 | Slice 1 | inbox and hooks | delivered | `feat/slice-1-iris-inbox-hooks` | `feat(slice-1): surface Iris inbox through host hooks` | `#11` | `ops/default/report/slices/iris-ergonomics/slice-1-inbox-hooks.md` |
-| Slice 2 | await and next action | in-progress | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | none | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
-| Slice 3 | alias addressing and requests | planned | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | none | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
+| Slice 2 | await and next action | delivered | `feat/slice-2-iris-await-next-action` | `feat(slice-2): wait for Iris events and report the next step` | `#12` | `ops/default/report/slices/iris-ergonomics/slice-2-await-next-action.md` |
+| Slice 3 | alias addressing and requests | in-progress | `feat/slice-3-iris-alias-requests` | `feat(slice-3): address Iris peers by alias and complete requests` | none | `ops/default/report/slices/iris-ergonomics/slice-3-alias-requests.md` |
 | Slice 4 | watch and notifications | planned | `feat/slice-4-iris-watch-notify` | `feat(slice-4): let the owner watch Iris conversations` | none | `ops/default/report/slices/iris-ergonomics/slice-4-watch-notify.md` |
 | Slice 5 | multiplexer and owner input | planned | `feat/slice-5-iris-multiplexer-owner` | `feat(slice-5): wake agent panes and accept owner input` | none | `ops/default/report/slices/iris-ergonomics/slice-5-multiplexer-owner.md` |
 
@@ -59,19 +59,19 @@ Progress: 1 of 5 slices delivered; 4 of 20 tasks completed.
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T2.1 | in-progress | `feat(protocol): report the next Iris step` | none | not run |
-| T2.2 | in-progress | `feat(await): wait for actionable Iris events` | none | not run |
-| T2.3 | in-progress | `feat(await): stream Iris events for agent hosts` | none | not run |
-| T2.4 | in-progress | `docs(protocol): document await and next actions` | none | not run |
+| T2.1 | completed | `feat(protocol): report the next Iris step` | `60e36d1f7129` | Passed on merged PR `#12` head. |
+| T2.2 | completed | `feat(await): wait for actionable Iris events` | `bc3fe12b9d52` | Passed on merged PR `#12` head. |
+| T2.3 | completed | `feat(await): stream Iris events for agent hosts` | `b47b5e006bb0` | Passed on merged PR `#12` head. |
+| T2.4 | completed | `docs(protocol): document await and next actions` | `cb90cb0ef2c1` | Passed on merged PR `#12` head. |
 
 ## Slice 3 Tasks
 
 | Task | Status | Expected Commit | Commit | Validation |
 | --- | --- | --- | --- | --- |
-| T3.1 | planned | `feat(store): migrate Iris conversations to exchange modes` | none | not run |
-| T3.2 | planned | `feat(conversations): address Iris peers by alias` | none | not run |
-| T3.3 | planned | `feat(conversations): complete Iris requests with final answers` | none | not run |
-| T3.4 | planned | `docs(guide): rewrite Iris workflows around aliases and requests` | none | not run |
+| T3.1 | in-progress | `feat(store): migrate Iris conversations to exchange modes` | none | not run |
+| T3.2 | in-progress | `feat(conversations): address Iris peers by alias` | none | not run |
+| T3.3 | in-progress | `feat(conversations): complete Iris requests with final answers` | none | not run |
+| T3.4 | in-progress | `docs(guide): rewrite Iris workflows around aliases and requests` | none | not run |
 
 ## Slice 4 Tasks
 
